@@ -1,0 +1,119 @@
+{
+  "metadata": {
+    "resource_type": {
+      "id": "publication-preprint"
+    },
+    "title": "Stanley's Pure O-Sequence Conjecture for All Finite Rank-Five Matroids",
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": []
+      },
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Wu, Peiwei",
+          "given_name": "Peiwei",
+          "family_name": "Wu",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0008-3096-1669"
+            }
+          ]
+        },
+        "affiliations": []
+      }
+    ],
+    "contributors": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": [],
+        "role": {
+          "id": "contactperson"
+        }
+      }
+    ],
+    "publisher": "Zenodo",
+    "publication_date": "2026-12-11",
+    "version": "1.0.0",
+    "languages": [
+      {
+        "id": "eng"
+      }
+    ],
+    "description": "<p>We prove Stanley's 1977 conjecture for every finite matroid of rank five: the h-vector of the independence complex of any finite rank-five matroid—with no representability or excluded-minor assumption, and with arbitrary loops and parallel multiplicities—is a pure O-sequence, conditional only on SuHo Oh's relaxed-coparking theorem (arXiv:2609.17446v2, Theorem 4.10).</p><p>The proof splits along a dichotomy on the simplification P = si(M). First, a basis of an arbitrary finite rank-five matroid carries an Oh fibre system if and only if no three nonbasis elements form a single marked eight-element binary restriction R_8 (whose contraction by a series element is F_7^*). All 15,314 marked triple frames and all 141,459 ordered short-support quadruple records are constructed from first principles via rank-three geometry and dual rank-four modular cuts, requiring no external matroid catalogue.</p><p>Second, for the infinite residual class S_5 of simple rank-five matroids in which every basis sees R_8 (including PG(4,2^k) for all k >= 1), we prove that every P in S_5 is 3-connected and has cogirth at least 6. Combining a Harris–FKG random-priority inequality h_{r-1}(M) <= (r / (c*(M)-1)) h_r(M) for universal differentiability and contraction nesting, a rank-four O-sequence lemma beyond Swartz's Lefschetz injection range, a three-term triangle-splitting rule proved via a closure-preserving injective circuit matching, and a binary-core sign certificate on R_8 that persists in arbitrary nonrepresentable extensions, we verify all hypotheses of a nested colex parallel-extension lift for every P in S_5, constructing an explicit pure order ideal realizing h(M) for every parallel extension of every P in S_5.</p>",
+    "subjects": [
+      {
+        "subject": "Matroid theory"
+      },
+      {
+        "subject": "Stanley's conjecture"
+      },
+      {
+        "subject": "Pure O-sequences"
+      },
+      {
+        "subject": "Matroid h-vectors"
+      },
+      {
+        "subject": "Macaulay inequalities"
+      },
+      {
+        "subject": "Rank-five matroids"
+      }
+    ],
+    "rights": [
+      {
+        "id": "cc-by-4.0"
+      },
+      {
+        "id": "mit"
+      }
+    ],
+    "related_identifiers": [
+      {
+        "scheme": "url",
+        "identifier": "https://github.com/zxcipo753/stanley-conjecture-all-rank-five-matroids",
+        "relation_type": {
+          "id": "issupplementto"
+        },
+        "resource_type": {
+          "id": "software"
+        }
+      }
+    ]
+  },
+  "files": {
+    "enabled": true,
+    "default_preview": "stanley-conjecture-all-rank-five-matroids.pdf"
+  },
+  "pids": {
+    "doi": {
+      "identifier": "10.5281/zenodo.25071899",
+      "provider": "datacite"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "Please cite the authors and preprint when using this work."
+title: "Stanley's Pure O-Sequence Conjecture for All Finite Rank-Five Matroids"
+type: software
+authors:
+  - family-names: Peng
+    given-names: Qian
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+version: "1.0.0"
+doi: "10.5281/zenodo.25071899"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25071898"
+    description: "Concept DOI for all releases."
+date-released: 2026-12-11
+repository-code: "https://github.com/zxcipo753/stanley-conjecture-all-rank-five-matroids"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - Stanley's conjecture
+  - matroid h-vector
+  - pure O-sequence
+  - Oh fibre system
+  - Macaulay inequalities
+  - rank-five matroids
+preferred-citation:
+  type: unpublished
+  title: "Stanley's Pure O-Sequence Conjecture for All Finite Rank-Five Matroids"
+  authors:
+    - family-names: Peng
+      given-names: Qian
+      email: "qianpeng@student.unimelb.edu.au"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  doi: "10.5281/zenodo.25071899"
+  url: "https://doi.org/10.5281/zenodo.25071899"
+  year: 2026
+  month: 12
+  notes: "Preprint."

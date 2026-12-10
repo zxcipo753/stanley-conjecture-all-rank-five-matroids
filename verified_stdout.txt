@@ -1,0 +1,9 @@
+[CHECK 1 PASS] Case 1 rank-5 triple census (catalogue-free): planes=(1, 2, 4, 9, 23, 68), marked_frames=15314, ordered_pos_records=1772, obstructed_classes=1 (28 frames, 1 record=R_8)
+[CHECK 2 PASS] Case 1 short-support quadruple census (100% catalogue-free): H*(7)=70 (2702 exts), H*(6)=25 (183 unique N8, 73263 exts), ordered_records=141459, inherited_R8_failures=50, new_failures=0
+[CHECK 3 PASS] Cogirth >= 6 certificate for S_5: all-HI 5-graphs=0, w=4 sols=0 (nodes=20), w=5 sols=0 (nodes=18158); array-rule controls=[('H_contains_L', 12, 16), ('H_meets_L_in_1', 14, 14)]
+[CHECK 4 PASS] Macaulay inequalities, Phi subadditivity & direct Eq.(9) audit: macaulay_checks=30516, phi_checks=122874, direct_eq9_matroids=24
+[CHECK 5 PASS] Universal sign bounds & Rank-4 Lemma controls: direct_sum_tuples=2001, U2+U2_checks(g3<0:24, g3>=0:76), coloop_split_checks=41
+[CHECK 6 PASS] Exhaustive base-certificate audit of ALL 1278 labelled simple R_8+e cuts: min_g3(K)=1, min_g3(K\q)=0, parallel_pairs=56 unordered (112 oriented), uncollapsed=15 unordered, coloop={h,h'}=1 unordered
+[CHECK 7 PASS] Triangle splitting & explicit circuit-matching suite: R8_GF4_U24, R8_S8_GF4, R8_NonRep_10 (from 965 provably non-rep R_8+e), V_8 control (g=[1, 3, 6, 10, 10]), all 1,278 R_8+e quintic checks (40 explicit matchings)
+[CHECK 8 PASS] Nested colex lift controls: PG(4,q) (q,n,c*)=[(2, 31, 16), (3, 121, 81), (4, 341, 256), (5, 781, 625), (8, 4681, 4096)]; PG(4,2)\L (370 flats, c*=14, h=[1, 23, 276, 2188, 11667, 34229]); explicit asymmetric U_{5,11} pure ideal (size=2478, h=[1, 11, 60, 222, 639, 1545])
+ALL 8 FINITE CERTIFICATES AND STRUCTURAL CONTROLS PASSED (CATALOGUE-FREE).
