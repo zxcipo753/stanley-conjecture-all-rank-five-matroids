@@ -23,13 +23,14 @@ catalogue dependency, zero AST Assert nodes):
               (|W|=16 and |W|=14) validating the array constraints.
     [CHECK 4] Macaulay arithmetic (superadditivity and capped inequality),
               Phi_v^{(j)} subadditivity checks, and direct verification of the
-              simple rank-4/5 line-defect identity (Eq. 9) on concrete matroids.
+              simple rank-4/5 line-defect identity on concrete matroids.
     [CHECK 5] Universal cogirth sign bound, sharpness controls, and Rank-4 Lemma
               checks (direct sums of parallel classes, U_{2,3}+U_{2,B+2} parallel
               extensions, and coloop-in-simplification splits).
     [CHECK 6] Exhaustive audit of ALL 1,278 labelled simple rank-preserving
               1-point extensions R_8+e (modular cuts of R_8): binary projection
-              table on all 28 pairs, rank comparison r_K >= r_{K_bin}, Eq. (15),
+              table on all 28 pairs, rank comparison r_K >= r_{K_bin},
+              uncollapsed-pair triple bound L' <= L + (u - u'),
               base sign bounds g_3(K) >= 1 and g_3(K\q) >= 0, >= 5 simple classes,
               and initial coloop-case cogirth >= 3 on M_6. (Persistence in larger
               spanning extensions is proved analytically in the paper.)
@@ -42,10 +43,11 @@ catalogue dependency, zero AST Assert nodes):
     [CHECK 8] Nested colex lift (Lemma 8.1) checks on PG(4,q) (q=2,3,4,5,8),
               the full 370-flat lattice of PG(4,2)\L, and an explicit monomial
               pure order ideal check on an asymmetric parallel extension of U_{5,11}.
-
-Note: Oh's Theorem 4.10 (arXiv:2609.17446v2, mapping an Oh fibre system on Case 1
-to a pure O-sequence) is an analytic external theorem cited in the manuscript;
-this script certifies all finite enumerations and tests the structural lemmas.
+    [CHECK 9] End-to-end explicit monomial-ideal audit of Theorem 2.2,
+              Proposition 2.3, and the single-pass Case 1 descending-lexicographic
+              rule (zero backtracking): all 229 corank-2 isomorphism classes
+              (n <= 9), R_8 and R_8+free-point basis controls, and 70 rank-signature-
+              distinct rank-5 matroids (building full P*(F) and D_S explicitly).
 
 All checks raise RuntimeError on failure; deterministic under -I -B and -O.
 """
@@ -1149,7 +1151,7 @@ def verify_macaulay_and_eq11():
                     check(phi[d1 + d2] <= phi[d1] + phi[d2], f"Phi subadd fail j={j} v={v}")
                     checked_phi += 1
 
-    # Direct check of Eq. (11) (both sides computed from actual matroid lines and 4-circuits!)
+    # Direct check of simple rank-4/5 line-defect identity (computed from actual lines and 4-circuits)
     # on concrete simple coloopless rank-4 and rank-5 binary geometries (PG(3,2) and PG(4,2) restrictions).
     eq11_checked = 0
     for r in (4, 5):
@@ -1181,15 +1183,15 @@ def verify_macaulay_and_eq11():
             )
             D3 = sum(comb(len(L), 3) for L in lines)
             D4 = sum((v + 3 - len(L)) * comb(len(L), 3) + comb(len(L), 4) for L in lines) + q4
-            check(comb(v + 2, 3) - g[3] == D3, "Eq. (11) D3 mismatch")
-            check(comb(v + 3, 4) - g[4] == D4, "Eq. (11) D4 mismatch")
+            check(comb(v + 2, 3) - g[3] == D3, "line-defect D3 mismatch")
+            check(comb(v + 3, 4) - g[4] == D4, "line-defect D4 mismatch")
             if g[3] >= 0:
-                check(g[4] <= mac(g[3], 3), "Eq. (11) quartic bound fail")
+                check(g[4] <= mac(g[3], 3), "line-defect quartic bound fail")
             eq11_checked += 1
-    check(eq11_checked >= 10, "too few Eq. (11) direct matroid checks")
+    check(eq11_checked >= 10, "too few direct line-defect matroid checks")
     print(
-        f"[CHECK 4 PASS] Macaulay inequalities, Phi subadditivity & direct Eq.(9) audit: "
-        f"macaulay_checks={checked_eq10}, phi_checks={checked_phi}, direct_eq9_matroids={eq11_checked}"
+        f"[CHECK 4 PASS] Macaulay inequalities, Phi subadditivity & direct line-defect audit: "
+        f"macaulay_checks={checked_eq10}, phi_checks={checked_phi}, direct_line_defect_matroids={eq11_checked}"
     )
 
 
@@ -1510,7 +1512,7 @@ def verify_all_n8_extensions():
                     if len({cls_of[a], cls_of[c], cls_of[d]}) == 3
                     and rk_K[(1 << a) | (1 << c) | (1 << d)] < 3
                 )
-                check(L_prime <= L + (u - u_prime), "Eq (17) failed")
+                check(L_prime <= L + (u - u_prime), "uncollapsed-pair triple bound L' <= L + (u - u') failed")
                 check(g7[3] == 4 - 2 * u_prime - L_prime, "cubic formula failed")
 
                 for x in pts7:
@@ -1705,7 +1707,7 @@ def audit_triangle_split(M, tri):
     hV = h_from_f(V.f_vector())
     for j in range(6):
         rhs = hA[j] + (hB[j - 1] if j >= 1 else 0) + (hV[j - 2] if j >= 2 else 0)
-        check(hT[j] == rhs, f"Eq (14) fail on {M.name} j={j}")
+        check(hT[j] == rhs, f"triangle-splitting identity fail on {M.name} j={j}")
 
     gT = uvec(M.f_vector(), 1)
     gA = uvec(A.f_vector(), 1)
@@ -1905,7 +1907,7 @@ def colex_layer(k, count):
 
 
 def verify_lemma1_and_parallel_ideal():
-    # 8a. All contractions of PG(4, q) for q = 2, 3, 4, 5, 8 (testing numerical Lemma 1 hypotheses)
+    # 8a. All contractions of PG(4, q) for q = 2, 3, 4, 5, 8 (testing numerical nested colex lift hypotheses)
     pg_checked = []
     for q in (2, 3, 4, 5, 8):
         g_by_d = {}
@@ -2029,6 +2031,568 @@ def verify_lemma1_and_parallel_ideal():
     )
 
 
+def verify_explicit_case1_and_corank2():
+    """
+    CHECK 9: Self-contained monomial-level end-to-end audit of Theorem 2.2
+    (Fibre-system purity), Proposition 2.3 (explicit corank-2 pure order ideal),
+    and the single-pass Case 1 descending-lexicographic rule (ZERO backtracking).
+    """
+
+    def ids_local(s):
+        while s:
+            b = s & -s
+            yield b.bit_length() - 1
+            s ^= b
+
+    def bm_local(indices):
+        s = 0
+        for i in indices:
+            s |= 1 << i
+        return s
+
+    def emb_local(indices):
+        a = [0]
+        for i in indices:
+            a += [s | (1 << i) for s in a]
+        return a
+
+    def msize(M):
+        return (len(M) - 1).bit_length()
+
+    def validate_rk(M):
+        full = len(M) - 1
+        check(len(M) > 0 and not (len(M) & full) and M[0] == 0, "bad rank-table dims")
+        for s, v in enumerate(M):
+            check(type(v) is int, "non-int rank entry")
+            rem = full ^ s
+            while rem:
+                b = rem & -rem
+                rem ^= b
+                u = s | b
+                if M[u] - v not in (0, 1):
+                    raise RuntimeError("bad rank increment")
+                more = rem
+                while more:
+                    c = more & -more
+                    more ^= c
+                    if M[u] + M[s | c] < v + M[u | c]:
+                        raise RuntimeError("bad rank submodularity")
+
+    def mminor(M, contract, keep):
+        check(not (contract & keep) and (contract | keep) < len(M), "bad minor masks")
+        return tuple(M[contract | x] - M[contract] for x in emb_local(ids_local(keep)))
+
+    def muniform(r, n):
+        return tuple(min(r, s.bit_count()) for s in range(1 << n))
+
+    def mdual(M):
+        full = len(M) - 1
+        return tuple(s.bit_count() - M[-1] + M[full ^ s] for s in range(len(M)))
+
+    def mdirect(M, N):
+        return tuple(v + w for w in N for v in M)
+
+    def mparallel(M, i):
+        check(M[1 << i] == 1, "parallel extension at loop")
+        return M + tuple(M[s | (1 << i)] for s in range(len(M)))
+
+    def mfree_ext(M):
+        return M + tuple(min(M[-1], v + 1) for v in M)
+
+    def mfree_coext(M):
+        return mdual(mfree_ext(mdual(M)))
+
+    def mcut_ext(M, seeds):
+        return M + tuple(
+            M[s] + int(not any(M[s | f] == M[s] for f in seeds))
+            for s in range(len(M))
+        )
+
+    def msparse_paving(r, n, forbidden):
+        blocks = tuple(forbidden)
+        for i, s in enumerate(blocks):
+            check(0 <= s < (1 << n) and s.bit_count() == r, "bad sparse-paving block")
+            check(all((s & z).bit_count() <= r - 2 for z in blocks[:i]), "blocks intersect too much")
+        bad = set(blocks)
+        return tuple(min(r, s.bit_count()) - int(s in bad) for s in range(1 << n))
+
+    def mhseq(M):
+        r = M[-1]
+        f = [0] * (r + 1)
+        for s, v in enumerate(M):
+            if v == s.bit_count():
+                f[v] += 1
+        return tuple(
+            sum(f[j] * ((-1) ** (i - j)) * comb(r - j, i - j) for j in range(i + 1))
+            for i in range(r + 1)
+        )
+
+    def rsig(M):
+        n, r = msize(M), M[-1]
+        a = [0] * ((n + 1) * (r + 1))
+        for s, v in enumerate(M):
+            a[s.bit_count() * (r + 1) + v] += 1
+        return n, r, tuple(a)
+
+    def ftables(q):
+        if q == 4:
+            def mul4(a, b):
+                zb = (b << 1) ^ (7 if b & 2 else 0)
+                return (b if a & 1 else 0) ^ (zb if a & 2 else 0)
+
+            sub = [[a ^ b for b in range(q)] for a in range(q)]
+            mul = [[mul4(a, b) for b in range(q)] for a in range(q)]
+        else:
+            sub = [[(a - b) % q for b in range(q)] for a in range(q)]
+            mul = [[(a * b) % q for b in range(q)] for a in range(q)]
+        inv = [0] + [mul[a].index(1) for a in range(1, q)]
+        return sub, mul, inv
+
+    def mlinear(q, columns):
+        sub, mul, inv = ftables(q)
+        dim = len(columns[0])
+        spans = [(None,) * dim]
+        ranks = [0]
+        for col in columns:
+            old = len(ranks)
+            for s in range(old):
+                piv = spans[s]
+                v = col
+                for i in range(dim):
+                    a = v[i]
+                    if not a:
+                        continue
+                    row = piv[i]
+                    if row is None:
+                        newrow = tuple(mul[inv[a]][x] for x in v)
+                        spans.append(piv[:i] + (newrow,) + piv[i + 1 :])
+                        ranks.append(ranks[s] + 1)
+                        break
+                    v = tuple(sub[x][mul[a][y]] for x, y in zip(v, row))
+                else:
+                    spans.append(piv)
+                    ranks.append(ranks[s])
+        return tuple(ranks)
+
+    def munits(r):
+        return [tuple(int(i == j) for i in range(r)) for j in range(r)]
+
+    def hist(I, r):
+        a = [0] * (r + 1)
+        for m in I:
+            j = sum(m)
+            check(0 <= j <= r, "monomial degree out of range")
+            a[j] += 1
+        return tuple(a)
+
+    def mboxes(peaks):
+        I = set()
+        for p in peaks:
+            I.update(product(*(range(x + 1) for x in p)))
+        return frozenset(I)
+
+    def mmove(m, i, dx):
+        return m[:i] + (m[i] + dx,) + m[i + 1 :]
+
+    def check_pure_ideal(I, degree, label):
+        check(bool(I), f"{label}: empty ideal")
+        for a in I:
+            for i, x in enumerate(a):
+                if x and mmove(a, i, -1) not in I:
+                    raise RuntimeError(f"{label}: missing predecessor of {a}")
+            if not any(mmove(a, i, 1) in I for i in range(len(a))):
+                if sum(a) != degree:
+                    raise RuntimeError(f"{label}: non-pure peak {a}, expected deg {degree}")
+
+    # 1. Explicit corank-2 construction (Proposition 2.3) on ALL 229 isomorphism classes (n <= 9)
+    def corank2_explicit(K):
+        N = mdual(K)
+        check(N[-1] == 2, "not corank 2")
+        live = {i for i in range(msize(K)) if N[1 << i]}
+        parts = []
+        while live:
+            i = min(live)
+            cls = {j for j in live if N[(1 << i) | (1 << j)] == 1}
+            parts.append(len(cls))
+            live -= cls
+        parts.sort(reverse=True)
+        d = sum(parts) - 2
+        peaks = []
+        end = 0
+        for p in parts[:-1]:
+            end += p
+            u = end - 1
+            peaks.append((u, d - u))
+        return mboxes(peaks)
+
+    def check_c2(K):
+        I = corank2_explicit(K)
+        full = len(K) - 1
+        d = K[-1] - sum(K[full ^ (1 << e)] < K[-1] for e in range(msize(K)))
+        check_pure_ideal(I, d, "Proposition 2.3 corank-2")
+        check(hist(I, K[-1]) == mhseq(K), "Proposition 2.3 h-vector mismatch")
+
+    def int_parts(n, low=1):
+        if not n:
+            yield ()
+        else:
+            for p in range(low, n + 1):
+                for rest in int_parts(n - p, p):
+                    yield (p,) + rest
+
+    c2_classes = 0
+    for nonloops in range(2, 10):
+        for parts in int_parts(nonloops):
+            if len(parts) < 2:
+                continue
+            classes = []
+            off = 0
+            for p in parts:
+                classes.append(((1 << p) - 1) << off)
+                off += p
+            base = tuple(min(2, sum(bool(s & c) for c in classes)) for s in range(1 << nonloops))
+            for loops in range(10 - nonloops):
+                check_c2(mdual(base * (1 << loops)))
+                c2_classes += 1
+    check(c2_classes == 229, f"expected 229 corank-2 classes, got {c2_classes}")
+
+    # 2. Based matroid + exact single-pass Case 1 descending-lex rule (Section 3.2)
+    class BasedM:
+        def __init__(self, M, B):
+            self.M = M
+            self.B = B
+            full = len(M) - 1
+            n, r = msize(M), M[-1]
+            check(0 <= B <= full and B.bit_count() == M[B] == r, "not a basis")
+            R = tuple(ids_local(full ^ B))
+            k = self.k = len(R)
+            self.R = R
+            ps = [bm_local(x for x in ids_local(B) if M[(B ^ (1 << x)) | (1 << e)] == r) for e in R]
+            self.ps = ps
+            actual = emb_local(R)
+            end = 1 << k
+            self.loc = [tuple(ids_local(s)) for s in range(end)]
+            un = self.un = [0] * end
+            for s in range(1, end):
+                lb = s & -s
+                un[s] = un[s ^ lb] | ps[lb.bit_length() - 1]
+            self.b = []
+            self.U = []
+            self.req = []
+            self.K = {}
+            for s, ii in enumerate(self.loc):
+                u = actual[s]
+                v = [0] * k
+                for i in ii:
+                    y = ps[i] & ~un[s ^ (1 << i)]
+                    u |= y
+                    v[i] = 1 + y.bit_count()
+                self.b.append(tuple(v))
+                self.req.append(tuple((i, v[i]) for i in ii))
+                self.U.append(u)
+                if s and M[u] == u.bit_count():
+                    area = actual[s] | un[s]
+                    N = mminor(M, u, area ^ u)
+                    check(
+                        N[-1] == un[s].bit_count() - u.bit_count() and msize(N) - N[-1] == len(ii),
+                        "Lemma 2.1 minor invariant mismatch",
+                    )
+                    self.K[s] = N
+            self.d = r - sum(M[full ^ (1 << e)] < r for e in range(n))
+            check(self.d == un[-1].bit_count(), "active basis count mismatch")
+
+    def desc_deg(k, d):
+        if k == 0:
+            if d == 0:
+                yield ()
+        elif k == 1:
+            yield (d,)
+        else:
+            for v in range(d, -1, -1):
+                for z in desc_deg(k - 1, d - v):
+                    yield (v,) + z
+
+    def anc(D, s, m):
+        a = list(D.b[s])
+        for i, v in zip(D.loc[s], m):
+            a[i] += v
+        return tuple(a)
+
+    def mfires(a, req):
+        for i, v in req:
+            if a[i] < v:
+                return False
+        return True
+
+    def mres(a, req):
+        return tuple(a[i] - v for i, v in req)
+
+    def has_r8_basis(D):
+        for s, K in D.K.items():
+            if len(D.loc[s]) == 3 and K[-1] == 2:
+                if mhseq(K) == (1, 3, 2) and all(D.b[s][i] == 1 for i in D.loc[s]):
+                    loc = D.loc[s]
+                    if all(
+                        ((1 << x) | (1 << y)) not in D.K
+                        and D.b[(1 << x) | (1 << y)][x] == 2
+                        and D.b[(1 << x) | (1 << y)][y] == 2
+                        for x, y in combinations(loc, 2)
+                    ):
+                        return True
+        return False
+
+    def single_pass_case1_fibres(D):
+        # Exact single-pass global descending-lex rule of Section 3.2 (ZERO backtracking)
+        order_idx = sorted(range(D.k), key=lambda i: (D.ps[i].bit_count(), i))
+        rank_pos = {i: p for p, i in enumerate(order_idx)}
+        F = {}
+        for s in sorted(D.K.keys(), key=lambda s: (len(D.loc[s]), s)):
+            K = D.K[s]
+            d = K[-1]
+            h = mhseq(K)
+            loc = D.loc[s]
+            if d == 0:
+                F[s] = frozenset({(0,) * len(loc)})
+                continue
+            ordered_loc = tuple(sorted(loc, key=lambda i: rank_pos[i]))
+            perm_to_loc = [ordered_loc.index(i) for i in loc]
+            surviving = []
+            for m_ord in desc_deg(len(loc), d):
+                m = tuple(m_ord[p] for p in perm_to_loc)
+                a = anc(D, s, m)
+                ok = True
+                t = (s - 1) & s
+                while t:
+                    req = D.req[t]
+                    if mfires(a, req):
+                        if t not in F or mres(a, req) not in F[t]:
+                            ok = False
+                            break
+                    t = (t - 1) & s
+                if ok:
+                    surviving.append(m)
+            chosen = None
+            for peaks in combinations(surviving, h[-1]):
+                I = mboxes(peaks)
+                if hist(I, d) == h:
+                    chosen = I
+                    break
+            if chosen is None:
+                return None
+            F[s] = chosen
+        return F
+
+    def mgrow(k, ok):
+        zero = (0,) * k
+        check(ok(zero), "origin missing")
+        todo = [zero]
+        tested = {zero}
+        good = {zero}
+        while todo:
+            a = todo.pop()
+            for i in range(k):
+                b = mmove(a, i, 1)
+                if b not in tested:
+                    tested.add(b)
+                    if ok(b):
+                        todo.append(b)
+                        good.add(b)
+        return good
+
+    def audit_full_ideal(D, F):
+        check(F is not None and set(F) == set(D.K), "bad fibre index set")
+        for s, K in D.K.items():
+            I = F[s]
+            check_pure_ideal(I, K[-1], "fibre")
+            check(hist(I, K[-1]) == mhseq(K), "fibre h mismatch")
+            for m in I:
+                a = anc(D, s, m)
+                t = (s - 1) & s
+                while t:
+                    req = D.req[t]
+                    if mfires(a, req):
+                        check(t in F and mres(a, req) in F[t], "downward fibre axiom fail")
+                    t = (t - 1) & s
+            if len(D.loc[s]) == 2:
+                check_c2(K)
+
+        def direct_ok(a):
+            for t in range(1, len(D.req)):
+                req = D.req[t]
+                if mfires(a, req):
+                    if t not in F or mres(a, req) not in F[t]:
+                        return False
+            return True
+
+        P = mgrow(D.k, direct_ok)
+        check_pure_ideal(P, D.d, "P*(F)")
+        check(hist(P, D.M[-1]) == mhseq(D.M), "Theorem 2.2 h-vector mismatch")
+
+        # Independently verify disjoint stratum-product decomposition & exterior D_S purity
+        pieces = set()
+        full = len(D.loc) - 1
+        for s in [0] + sorted(F):
+            rest = full ^ s
+            indices = D.loc[rest]
+            pos = {i: j for j, i in enumerate(indices)}
+            rules = [
+                tuple((pos[i], D.b[s | q][i]) for i in D.loc[q])
+                for q in range(1, len(D.loc))
+                if not (q & s)
+            ]
+            Ds = mgrow(len(indices), lambda c, rr=rules: not any(mfires(c, req) for req in rr))
+            w = (D.un[-1] & ~D.un[s]).bit_count()
+            check_pure_ideal(Ds, w, "exterior D_S")
+            for m in (F[s] if s else ((),)):
+                base = anc(D, s, m)
+                for c in Ds:
+                    a = list(base)
+                    for i, x in zip(indices, c):
+                        a[i] = x
+                    a = tuple(a)
+                    if a in pieces:
+                        raise RuntimeError("overlapping strata in stratum-product decomposition")
+                    pieces.add(a)
+        check(pieces == P, "stratum-product decomposition mismatch")
+        return len(P)
+
+    # Concrete two-support exterior control
+    for M_ex, exp_h in [(muniform(2, 4), (1, 2, 3)), (mparallel(muniform(2, 3), 2), (1, 2, 2))]:
+        D_ex = BasedM(M_ex, 3)
+        F_ex = single_pass_case1_fibres(D_ex)
+        audit_full_ideal(D_ex, F_ex)
+        check(mhseq(M_ex) == exp_h, "concrete pair h mismatch")
+
+    # R_8 negative control + R_8 + free point (contains BOTH an R_8 basis AND an avoiding basis!)
+    r8_cols = munits(5) + [(1, 1, 1, 1, 0), (1, 1, 1, 0, 1), (1, 1, 0, 1, 1)]
+    R8_mat = mlinear(2, r8_cols)
+    D_r8 = BasedM(R8_mat, 0b11111)
+    check(has_r8_basis(D_r8) and single_pass_case1_fibres(D_r8) is None, "R_8 must fail at standard basis")
+    R8_free = mfree_ext(R8_mat)
+    validate_rk(R8_free)
+    D_r8f_bad = BasedM(R8_free, 0b11111)
+    check(has_r8_basis(D_r8f_bad) and single_pass_case1_fibres(D_r8f_bad) is None, "R_8+free must fail on R_8 basis")
+
+    # Build 70 distinct hard rank-5 matroids
+    rng = random.Random(518271)
+    pair_v = [3 << (2 * i) for i in range(4)]
+    v_blocks = [pair_v[i] | pair_v[j] for i, j in combinations(range(4), 2) if (i, j) != (2, 3)]
+    V8 = msparse_paving(4, 8, v_blocks)
+    V7 = mminor(V8, 0, 127)
+    check(mcut_ext(V7, (bm_local((0, 1, 6)), bm_local((2, 3, 6)), 127)) == V8, "Vamos cut check fail")
+    v_lift = mfree_coext(V8)
+    check(mminor(v_lift, 1 << 8, 255) == V8, "Vamos lift check fail")
+
+    np_lines = [(0, 1, 2), (3, 4, 5), (0, 4, 6), (3, 1, 6), (0, 5, 7), (3, 2, 7), (1, 5, 8), (4, 2, 8)]
+    NP = msparse_paving(3, 9, map(bm_local, np_lines))
+    nd_lines = [(6, 0, 3), (6, 1, 4), (6, 2, 5), (0, 1, 7), (3, 4, 7), (0, 2, 8), (3, 5, 8), (1, 2, 9), (4, 5, 9)]
+    ND = msparse_paving(3, 10, map(bm_local, nd_lines))
+    fano = mlinear(2, [tuple((a >> i) & 1 for i in range(3)) for a in range(1, 8)])
+    s8_base = munits(4) + [tuple(int(i != j) for i in range(4)) for j in range(3)] + [(1, 1, 1, 1)]
+    s8_mat = mlinear(2, s8_base)
+    s8_cols = [v + (0,) for v in s8_base] + [(3, 1, 1, 1, 0), (0, 0, 0, 0, 1)]
+    M_s8_col = mlinear(4, s8_cols)
+    M_s8_con = mlinear(4, s8_cols + [(1, 0, 0, 0, 1)])
+    check(mminor(M_s8_con, 0, 255) == s8_mat and mminor(M_s8_con, 0, bm_local((0, 4, 7, 8))) == muniform(2, 4), "GF4 S8+U24 fail")
+
+    mix = mdirect(muniform(3, 5), muniform(2, 3))
+    for i in (0, 0, 5):
+        mix = mparallel(mix, i)
+
+    named = [
+        ("R8-plus-free-point", R8_free),
+        ("uniform-5-8", muniform(5, 8)),
+        ("uniform-5-10", muniform(5, 10)),
+        ("Vamos-free-coextension", v_lift),
+        ("Vamos-cut-plus-coloop", mdirect(V8, muniform(1, 1))),
+        ("Vamos-lift-weighted", mparallel(v_lift, 1)),
+        ("Vamos-coloop-free-ext", mfree_ext(mdirect(V8, muniform(1, 1)))),
+        ("non-Pappus-plus-coloops", mdirect(NP, muniform(2, 2))),
+        ("non-Pappus-coext-coloop", mdirect(mfree_coext(NP), muniform(1, 1))),
+        ("non-Desargues-plus-coloops", mdirect(ND, muniform(2, 2))),
+        ("Fano-plus-triangle", mdirect(fano, muniform(2, 3))),
+        ("weighted-Fano-dual-coloop", mparallel(mdirect(mdual(fano), muniform(1, 1)), 0)),
+        ("GF4-S8-U24-coloop", M_s8_col),
+        ("GF4-S8-U24-connected", M_s8_con),
+        ("two-comp-asym-weights", mix),
+        ("two-comp-asym-weights-loop", mdirect(mix, muniform(0, 1))),
+        ("all-coloops-and-loops", mdirect(muniform(5, 5), muniform(0, 4))),
+    ]
+    for n_sp, goal in ((9, 8), (10, 13), (11, 18)):
+        subs = list(map(bm_local, combinations(range(n_sp), 5)))
+        rng.shuffle(subs)
+        bad = []
+        for s in subs:
+            if all((s & t).bit_count() <= 3 for t in bad):
+                bad.append(s)
+                if len(bad) == goal:
+                    break
+        named.append((f"sparse-paving-{n_sp}-{len(bad)}", msparse_paving(5, n_sp, bad)))
+
+    seen = set()
+    total_audited = 0
+    total_monomials = 0
+    r8_bases_skipped = 0
+
+    def run_one(name, M):
+        nonlocal total_audited, total_monomials, r8_bases_skipped
+        validate_rk(M)
+        check(M[-1] == 5, f"{name}: rank != 5")
+        for B, v in enumerate(M):
+            if v != 5 or B.bit_count() != 5:
+                continue
+            D = BasedM(M, B)
+            is_r8 = has_r8_basis(D)
+            F = single_pass_case1_fibres(D)
+            if is_r8:
+                check(F is None, f"{name}: R_8 basis unexpectedly succeeded")
+                r8_bases_skipped += 1
+                continue
+            check(F is not None, f"{name}: R_8-avoiding basis failed single-pass Case 1 rule")
+            total_monomials += audit_full_ideal(D, F)
+            total_audited += 1
+            return
+        raise RuntimeError(f"{name}: no avoiding basis found")
+
+    for name, M in named:
+        run_one(name, M)
+        seen.add(rsig(M))
+
+    for q in (3, 4):
+        got = 0
+        for attempt in range(3000):
+            k = (3, 4, 5, 4, 5, 6)[attempt % 6]
+            cols = munits(5) + [(1, 1, 0, 0, 0), (1, 2, 0, 0, 0)]
+            while len(cols) < 5 + k:
+                w = rng.choice((2, 2, 3, 3, 4, 5))
+                ii = sorted(rng.sample(range(5), w))
+                a = [0] * 5
+                a[ii[0]] = 1
+                for i in ii[1:]:
+                    a[i] = rng.randrange(1, q)
+                v = tuple(a)
+                if v not in cols:
+                    cols.append(v)
+            M = mlinear(q, cols)
+            check(mminor(M, 0, bm_local((0, 1, 5, 6))) == muniform(2, 4), "missing U_{2,4} line")
+            sig = rsig(M)
+            if sig in seen:
+                continue
+            run_one(f"GF{q}-U24-{got+1:02d}", M)
+            seen.add(sig)
+            got += 1
+            if got == 25:
+                break
+        check(got == 25, "insufficient distinct field examples")
+
+    check(total_audited == 70 and len(seen) == 70 and r8_bases_skipped >= 1, "Check 9 count mismatch")
+    print(
+        f"[CHECK 9 PASS] Explicit monomial-ideal audit (Thm 2.2, Prop 2.3, single-pass Case 1 rule): "
+        f"corank2_classes={c2_classes} (n<=9), rank5_matroids={total_audited} (distinct_sigs={len(seen)}), "
+        f"r8_bases_rejected={r8_bases_skipped}, total_Pstar_monomials_verified={total_monomials}"
+    )
+
+
 def main():
     levels = simple_planes()
     verify_case1_triples(levels)
@@ -2039,7 +2603,8 @@ def main():
     cuts, rk_n8, cl_n8, flat_idx = verify_all_n8_extensions()
     verify_triangle_splitting_and_nonrep_suite(cuts, rk_n8, cl_n8, flat_idx)
     verify_lemma1_and_parallel_ideal()
-    print("ALL 8 FINITE CERTIFICATES AND STRUCTURAL CONTROLS PASSED (CATALOGUE-FREE).")
+    verify_explicit_case1_and_corank2()
+    print("ALL 9 FINITE CERTIFICATES AND STRUCTURAL CONTROLS PASSED (CATALOGUE-FREE, ZERO-PREPRINT).")
 
 
 if __name__ == "__main__":

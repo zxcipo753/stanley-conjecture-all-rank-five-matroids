@@ -58,13 +58,13 @@
     ],
     "publisher": "Zenodo",
     "publication_date": "2026-12-11",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "languages": [
       {
         "id": "eng"
       }
     ],
-    "description": "<p>We prove Stanley's 1977 conjecture for every finite matroid of rank five: the h-vector of the independence complex of any finite rank-five matroid—with no representability or excluded-minor assumption, and with arbitrary loops and parallel multiplicities—is a pure O-sequence, conditional only on SuHo Oh's relaxed-coparking theorem (arXiv:2609.17446v2, Theorem 4.10).</p><p>The proof splits along a dichotomy on the simplification P = si(M). First, a basis of an arbitrary finite rank-five matroid carries an Oh fibre system if and only if no three nonbasis elements form a single marked eight-element binary restriction R_8 (whose contraction by a series element is F_7^*). All 15,314 marked triple frames and all 141,459 ordered short-support quadruple records are constructed from first principles via rank-three geometry and dual rank-four modular cuts, requiring no external matroid catalogue.</p><p>Second, for the infinite residual class S_5 of simple rank-five matroids in which every basis sees R_8 (including PG(4,2^k) for all k >= 1), we prove that every P in S_5 is 3-connected and has cogirth at least 6. Combining a Harris–FKG random-priority inequality h_{r-1}(M) <= (r / (c*(M)-1)) h_r(M) for universal differentiability and contraction nesting, a rank-four O-sequence lemma beyond Swartz's Lefschetz injection range, a three-term triangle-splitting rule proved via a closure-preserving injective circuit matching, and a binary-core sign certificate on R_8 that persists in arbitrary nonrepresentable extensions, we verify all hypotheses of a nested colex parallel-extension lift for every P in S_5, constructing an explicit pure order ideal realizing h(M) for every parallel extension of every P in S_5.</p>",
+    "description": "<p>We prove unconditionally that the h-vector of the independence complex of every finite rank-five matroid is a pure O-sequence, with no restriction on representability, excluded minors, loops, or parallel multiplicities, and with no dependence on unrefereed preprints or external matroid catalogues.</p><p>The proof splits along a dichotomy on the simplification P = si(M). First, we give a self-contained proof in all ranks of the fibre-system purity theorem (via series-class inclusion–exclusion for the h-polynomial and a permutation-box decomposition of exterior avoiding strata for purity), together with an explicit two-variable staircase ideal realizing every corank-two h-vector, and prove that a basis of an arbitrary finite rank-five matroid carries a fibre system if and only if no three nonbasis elements form a single marked eight-element binary restriction R_8 (a series extension of F_7^*). All 15,314 marked triple frames and 141,459 ordered short-support quadruple records are generated directly from rank-three geometries and rank-four modular cuts.</p><p>Second, for the infinite residual class S_5 of simple rank-five matroids in which every basis sees R_8 (including PG(4,2^k) for every k >= 1), we prove that every P in S_5 is 3-connected and has cogirth at least 6. A random-priority Harris correlation inequality h_{r-1}(M) <= (r/(c*(M)-1)) h_r(M) provides universal first-difference nonnegativity and contraction nesting; a self-contained rank-three criterion (combining a monomial-block construction with a three-class commutative graded algebra quotient), a rank-four shadow lemma, a three-term triangle-splitting rule proved via a closure-preserving injective circuit matching, and a binary-core sign certificate on R_8 that persists in arbitrary nonrepresentable extensions establish all Macaulay bounds needed to nest compressed colex ideals and construct an explicit pure order ideal for every parallel extension of every P in S_5.</p>",
     "subjects": [
       {
         "subject": "Matroid theory"
@@ -112,7 +112,7 @@
   },
   "pids": {
     "doi": {
-      "identifier": "10.5281/zenodo.25071899",
+      "identifier": "10.5281/zenodo.25073896",
       "provider": "datacite"
     }
   }

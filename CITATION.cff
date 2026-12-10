@@ -15,8 +15,8 @@ contact:
     given-names: Qian
     email: "qianpeng@student.unimelb.edu.au"
     orcid: "https://orcid.org/0009-0009-2486-2485"
-version: "1.0.0"
-doi: "10.5281/zenodo.25071899"
+version: "2.0.0"
+doi: "10.5281/zenodo.25073896"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25071898"
@@ -44,8 +44,8 @@ preferred-citation:
     - family-names: Wu
       given-names: Peiwei
       orcid: "https://orcid.org/0009-0008-3096-1669"
-  doi: "10.5281/zenodo.25071899"
-  url: "https://doi.org/10.5281/zenodo.25071899"
+  doi: "10.5281/zenodo.25073896"
+  url: "https://doi.org/10.5281/zenodo.25073896"
   year: 2026
   month: 12
   notes: "Preprint."
