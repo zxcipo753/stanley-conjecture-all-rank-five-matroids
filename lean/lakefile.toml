@@ -1,0 +1,11 @@
+name = "stanley_rank5"
+version = "0.1.0"
+defaultTargets = ["StanleyRank5"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "StanleyRank5"

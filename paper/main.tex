@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx}
+\usepackage{placeins}
 \usepackage[hidelinks,bookmarks=false]{hyperref}
 \allowdisplaybreaks[2]
 \raggedbottom
@@ -23,9 +24,7 @@
 \newcommand{\PG}{\mathrm{PG}}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Prb}{\mathbb{P}}
-\newcommand{\doi}[1]{\mbox{\href{https://doi.org/#1}{\nolinkurl{#1}}}}
-\DeclareRobustCommand{\idsep}{\textunderscore\allowbreak}
-\DeclareRobustCommand{\verifier}{\texttt{verify\idsep all.py}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
 
 \hypersetup{
   pdftitle={Stanley's Pure O-Sequence Conjecture for All Finite Rank-Five Matroids},
@@ -34,57 +33,76 @@
   pdfkeywords={Stanley conjecture, matroid h-vector, pure O-sequence, Oh fibre system, Macaulay inequalities, rank-five matroids}
 }
 
-\title{Stanley's Pure \(O\)-Sequence Conjecture for All Finite Rank-Five Matroids}
+\title{Stanley's Pure \(O\)-Sequence Conjecture\\for All Finite Rank-Five Matroids}
 \author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
 \date{December 11, 2026}
 
+\hyphenation{Antigravity drafting}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We prove that the \(h\)-vector of the independence complex of every finite rank-five matroid is a pure \(O\)-sequence, with no restriction on representability, loops, or parallel multiplicities. The proof distinguishes two cases. A basis carries an Oh fibre system if and only if it does not extend to a particular marked eight-element binary restriction \(R_8\), a series extension of \(F_7^*\). We prove the fibre-system purity theorem in all ranks by series-class inclusion--exclusion and a decomposition into permutation boxes. The rank-five characterization uses \(15{,}314\) marked triple frames and \(141{,}459\) ordered short-support quadruple records, generated from rank-three geometries and rank-four modular cuts without an external catalogue.
-
-In the remaining case every basis of the simplification \(P\) sees \(R_8\). This class includes \(\PG(4,2^k)\) for every \(k\ge1\). We show that \(P\) is \(3\)-connected and has cogirth at least \(6\). A random-priority correlation inequality bounds \(h_{r-1}\) by \(r h_r/(c^*-1)\) in rank \(r\) and cogirth \(c^*\ge2\); it supplies the first-difference signs and contraction inequalities needed to nest compressed order ideals. The remaining Macaulay bounds follow from rank-four shadow estimates and a triangle-splitting rule, with a sign certificate on the binary core that persists in nonrepresentable extensions. The nested ideals give a pure realization for every parallel extension of \(P\). The proof uses standard matroid theory, Macaulay's theorem, and three finite enumerations, but no result from an unrefereed preprint.
+We prove that the \(h\)-vector of the independence complex of every finite rank-five matroid is a pure \(O\)-sequence.
+In rank five a basis admits compatible coparking fibres precisely when it avoids a marked eight-element binary restriction \(R_8\).
+We give a catalogue-free proof of this criterion. If every basis of the simplification meets the obstruction, we show that its cogirth is at least six.
+For a rank-\(r\) matroid of cogirth \(c\ge2\), we prove the sharp inequality \((c-1)h_{r-1}\le r h_r\).
+Together with a circuit decomposition, this bound gives nonnegative first differences for every contraction of the simplification in the obstructed case.
+Shadow estimates and a triangle induction preserving a spanning \(R_8\) give the Macaulay bounds needed to construct nested monomial ideals.
+These ideals realize the \(h\)-vector for arbitrary parallel multiplicities.
+The proof uses three finite enumerations. A Lean~4 proof of the main theorem replaces the two fibre enumerations by a direct construction.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-In 1977 Stanley \cite{Stanley} conjectured that the \(h\)-vector of the independence complex of every finite matroid is a \emph{pure \(O\)-sequence}: it counts by degree the monomials in a finite divisor-closed set whose maximal elements all have the same degree. The conjecture remains open in general. Known cases include cographic matroids \cite{Merino}, lattice-path and cotransversal matroids \cite{Schweig,OhCotrans}, paving matroids \cite{MNRV}, matroids of Cohen--Macaulay type at most five \cite{CKV}, corank-two matroids and matroids on at most nine elements \cite{DKK}, matroids of rank at most three \cite{DKK,HSZ}, and matroids of rank four \cite{KS}. Rank five has been the first open rank.
-
-Oh \cite{Oh} introduced relaxed coparking functions and \emph{fibre systems} relative to a basis. A fibre system yields a pure realization \cite[Theorem~4.10]{Oh}; in particular, this approach recovers the corank-two and rank-at-most-four cases. In rank five a local obstruction first appears on eight elements. It is a marked binary matroid \(R_8\) with \(R_8/e_0\cong F_7^*\), and its three-element nonbasis stratum admits no fibre. Changing the basis need not remove the obstruction: in \(\PG(4,2^k)\), every basis sees a prime-subfield copy of \(R_8\). The same is true after arbitrary parallel extensions.
-
-The point of our proof is that the obstruction has a second use. If it cannot be avoided, its occurrence at every basis forces large cogirth, while a \emph{single} spanning copy controls the signs in a deletion induction. Together these properties give a different pure realization.
+Stanley \cite{Stanley} conjectured in 1977 that the \(h\)-vector of a matroid independence complex is the degree sequence of a finite divisor-closed set of monomials whose maximal elements all have the same degree.
+Such a sequence is called a \emph{pure \(O\)-sequence}.
+The conjecture remains open in general. For arbitrary matroids it was known through rank four \cite{DKK,HSZ,KS}.
+Other known cases include cographic matroids \cite{Merino}, lattice-path and cotransversal matroids \cite{Schweig,OhCotrans}, paving matroids \cite{MNRV}, matroids of Cohen--Macaulay type at most five \cite{CKV}, and matroids of corank two or on at most nine elements \cite{DKK}.
+In rank five our earlier results cover all binary matroids \cite[Theorem~1]{WPBinary} and all matroids with no \(F_7^*\) minor \cite[Corollary~3.2]{WPBasis}.
 
 \begin{theorem}\label{thm:main}
-For every finite matroid \(M\) of rank five (with no representability or excluded-minor assumption, and with arbitrary loops and parallel multiplicities), the \(h\)-vector \(h(M)\) of the independence complex of \(M\) is a pure \(O\)-sequence.
+For every finite matroid \(M\) of rank five, the \(h\)-vector of its independence complex is a pure \(O\)-sequence.
 \end{theorem}
+
+The theorem allows loops and arbitrary parallel multiplicities and imposes no representability assumption.
+Oh's approach is to seek a system of compatible monomial order ideals, called \emph{fibres}, relative to a chosen basis.
+Such a system gives a pure realization of the \(h\)-vector \cite[Theorem~4.10]{Oh}.
+Pullagurla \cite[Proposition~6]{Pullagurla} identified the unique matroid on at most eight elements having a basis that admits no fibre system.
+It is a series extension of \(F_7^*\). We write \(R_8\) for this matroid and distinguish the basis displayed in Section~\ref{sec:r8}.
+Our earlier fixed-basis criterion \cite[Theorem~3.1]{WPBasis} says that a basis of a rank-five matroid admits fibres exactly when it avoids that marked restriction.
+
+A change of basis can remove the obstruction even in \(R_8\) itself.
+In \(\PG(4,2^k)\) for \(k\ge1\), however, every basis extends to a marked \(R_8\) in a copy of the geometry over the prime field.
 
 \subsection*{Outline of the proof}
 
-Write \(P=\si(M)\). Since \(R_8\) is simple, a basis of \(M\) avoids the marked restriction if and only if its image in \(P\) does. This gives the following dichotomy.
+Let \(P=\si(M)\). A marked \(R_8\) projects from \(M\) to \(P\) and lifts at any prescribed representatives of its basis, since \(R_8\) is simple.
+The structural argument needs an obstruction at \emph{every} basis of \(P\). The later deletion induction needs only a \emph{single} spanning copy, even if the deletion has an avoiding basis.
 
-\begin{enumerate}
-\item \emph{An avoiding basis exists}
-(Sections~\ref{sec:prelim}--\ref{sec:case1}).
-We first prove the fibre-system purity theorem in all ranks. Two decompositions serve different purposes: inclusion--exclusion on private series blocks gives the \(h\)-polynomial, and a decomposition by the largest fired stratum extends each monomial to the required degree. We also give an explicit two-variable order ideal in corank two.
+\emph{An avoiding basis.}
+Section~\ref{sec:prelim} gives a self-contained proof of Oh's fibre-system theorem in arbitrary rank.
+Inclusion--exclusion on series classes gives the degree polynomial, and a decomposition into boxes shows that each monomial extends to the required degree.
+Section~\ref{sec:case1} rederives the fixed-basis criterion. The triple enumeration starts from simple rank-three geometries.
+For quadruples with short supports, the earlier proof \cite{WPBasis} used the Mayhew--Royle catalogue \cite{MR}.
+Here a short support determines a hyperplane on six or seven elements in the rank-four dual.
+We generate that hyperplane from rank-three geometries and add the remaining points by modular cuts.
+A single ordering of the nonbasis elements makes the fibre choices agree on common faces.
 
-In rank five we assign fibres by a single descending-lexicographic rule, so assignments agree on shared faces. Singletons are live, and the corank-two construction settles dead pairs. The triple census uses \(15{,}314\) marked dual frames obtained from the \(1,2,4,9,23,68\) simple rank-three geometries on \(3\) through \(8\) points. For quadruples, Lemma~\ref{lem:quad-long} treats long supports. A short support singles out a hyperplane of size six or seven in the nine-element rank-four dual. Starting with that hyperplane and adjoining the remaining points by modular cuts gives all \(141{,}459\) ordered short-support records. The only obstruction is a marked \(R_8\) triple.
+\emph{An obstruction at every basis.}
+Section~\ref{sec:cogirth} shows that in this case \(P\) is \(3\)-connected and its cogirth \(c^*(P)\), the minimum size of a cocircuit, is at least six.
+For a hyperplane with five outside points, the marked restrictions would impose incompatible conditions on a family of set partitions.
+A finite enumeration excludes that family.
 
-\item \emph{Every basis sees \(R_8\)}
-(Sections~\ref{sec:cogirth}--\ref{sec:lift}).
-Let \(\mathcal S_5\) be the class of simple rank-five matroids with this property. Each \(P\in\mathcal S_5\) is \(3\)-connected, has at least \(12\) points, and has cogirth \(c^*(P)\ge6\). For cogirth at most four the exclusion is analytic; for cogirth five it reduces to an \(18{,}158\)-node search on arrays of set partitions. Contraction cannot lower cogirth.
+We now use the parallel-extension lemma from our work on binary matroids \cite[Lemma~1]{WPBinary}.
+For each independent set \(I\) in \(P\), take the first differences of the \(h\)-vector of \(P/I\).
+The lemma asks for these differences to be \(O\)-sequences whose compressed ideals nest when \(I\) grows.
+Contraction preserves the lower bound on cogirth. The activity bound of Section~\ref{sec:harris} and a decomposition over circuits give the required signs and the comparisons between contractions.
 
-The construction in this case uses the first differences \(g_I\) of the \(h\)-vector of each contraction \(P/I\), for \(I\) independent. If \(g_I\) is an \(O\)-sequence, its compressed ideal has a canonical place on a common alphabet. If also \(g_{I\cup\{e\},j}\le g_{I,j}\) and \(\deg H_{P/I}=5-|I|\), these ideals nest and lift to a pure ideal for every choice of parallel multiplicities. Three ingredients establish the hypotheses:
-\begin{itemize}
-\item A fundamental-circuit identity and a random-priority Harris inequality give
-\(h_{r-1}\le r h_r/(c^*-1)\). Rank induction gives
-\(c^*(M)\ge j+1\Rightarrow g_j(M)\ge0\), as well as the required contraction inequalities.
-\item Swartz's \(g\)-element theorem \cite{Swartz2003} gives the cubic bound in coloopless rank three and the quartic bound in coloopless rank five. Its linear-form injection, through degree \(\lceil r/2\rceil\), does not give the quartic bound in rank four or the quintic bound in rank five. We prove the low-degree bounds directly; in rank four we use Macaulay--Hulett shadow arithmetic on the simplification and a nested construction for parallel copies.
-\item In rank five, intersecting triangles prevent a direct sum of plane-by-plane shadow estimates: the residual contribution can be \(v-2\) where the required shadow has size \(v\). Instead we use a triangle split \(H_T=H_A+tH_B+t^2H_V\). A closure-preserving injection between circuit sums gives \(g_i(A)\ge g_i(B)\). Although deleting triangles can lower cogirth, the spanning \(R_8\) certifies \(g_4(A),g_3(B)\ge0\) throughout the induction. Only the core must be binary: the comparisons \(\rank_K\ge\rank_{K_{\mathrm{bin}}}\) and \(L'\le L+(u-u')\) hold in arbitrary ambient extensions.
-\end{itemize}
-\end{enumerate}
-
-Section~\ref{sec:verify} distinguishes the three finite proof enumerations from six supplementary controls. The standard-library verifier \verifier{} also checks the corank-two staircase on all \(229\) classes on at most nine elements and constructs full based ideals \(P^*(\mathcal F)\) on \(70\) distinct rank-five matroids.
+It remains to prove Macaulay growth. In coloopless ranks three and five, Swartz's \(g\)-element theorem \cite{Swartz2003} gives the cubic and quartic bounds, respectively \cite[Theorem~6.1]{Swartz2004}.
+For the quartic bound in rank four we count the shadows contributed by lines and then add parallel elements (Section~\ref{sec:rank4}).
+For the quintic bound in rank five, triangles in the same plane can have overlapping shadows. We remove a point of a triangle and keep a fixed spanning \(R_8\) in the deletion. It controls the signs needed to combine the deletion and contraction terms, even when the ambient matroid is nonrepresentable (Section~\ref{sec:quintic}).
+Section~\ref{sec:lift} assembles the resulting ideals for all parallel multiplicities.
+Section~\ref{sec:verify} explains the finite enumerations and how the formal proof treats the same obstructions.
 
 \section{Matroid \(h\)-vectors, Macaulay bounds, and Oh fibre systems}\label{sec:prelim}
 
@@ -248,7 +266,8 @@ The noncoloops in \(B\) are exactly \(P(R)\), and no element of \(R\) is a coloo
 No vector in the class has larger degree. This proves purity.
 \end{proof}
 
-For pairs of coordinates we shall need not only corank-two purity \cite{DKK,Oh} but a construction that can be read directly from the dual.
+For the two-coordinate fibres in Section~\ref{sec:case1} we use the staircase of De~Loera, Kemper, and Klee \cite[proof of Theorem~3.1]{DKK}.
+We give a self-contained generating-function proof of their construction, starting from the parallel classes of the dual.
 
 \begin{proposition}[Explicit corank-two pure order ideal]\label{prop:corank2}
 Let \(K\) be any finite coloopless matroid of rank \(d\ge0\) and corank two. Then \(h(K)\) is realized by an explicit pure two-variable order ideal generated in degree \(d\).
@@ -263,7 +282,9 @@ Put \(n=d+2\). The rank-two dual \(D=K^*\) is loopless, possibly with coloops; l
 \]
 The sum over all \(A\) is \(1\); subsets of class \(i\) contribute \(t^{n-n_i}\), and only the empty subset, of weight \(t^n\), is counted in more than one class.
 
-The class sizes now give the successive widths of a staircase. Put \(s_0=0\), \(s_i=n_1+\cdots+n_i\), and take as generators
+Order the classes as \(E_1,\ldots,E_k\). Put \(s_0=0\) and \(s_i=n_1+\cdots+n_i\).
+In the De~Loera--Kemper--Klee construction the least elements of \(E_1\) and \(E_{i+1}\) give the exponent pair \((s_i-1,n-s_i-1)\).
+We take the divisor closure of the monomials
 \[
  x^{s_i-1}y^{n-s_i-1}\qquad(1\le i<k).
 \]
@@ -277,7 +298,7 @@ Their exponents are nonnegative and their common degree is \(n-2=d\); for \(d=0\
 since \(s_{k-1}=n-n_k\). Thus \(L=H_K\).
 \end{proof}
 
-\section{Case 1: Complete fixed-basis characterization in rank five}\label{sec:case1}
+\section{The fixed-basis criterion in rank five}\label{sec:case1}
 
 \subsection{The eight-element obstruction}\label{sec:r8}
 
@@ -293,6 +314,8 @@ The dual is the Fano plane, so \(R_8/e_0\cong F_7^*\); equivalently, \(R_8^*\) i
 
 For an arbitrary rank-five matroid with basis \(B\), a \emph{marked \(R_8\) restriction} is a restriction to \(B\cup S\), \(|S|=3\), isomorphic to the displayed matroid by a bijection preserving the distinguished basis as a set. In a nonbinary matroid the three fundamental supports alone need not determine this restriction.
 
+The following is the fixed-basis criterion of Wu and Peng \cite[Theorem~3.1]{WPBasis}. We prove it here by generating the short-support cases directly from their dual hyperplanes.
+
 \begin{theorem}\label{thm:rank5-char}
 Let \(M\) be any finite matroid of rank five and let \(B\) be a basis of \(M\). Then \(B\) carries an Oh fibre system if and only if no three nonbasis elements \(S\subseteq E\setminus B\) form a marked restriction \((M\mid(B\cup S),B)\cong R_8\).
 \end{theorem}
@@ -300,6 +323,17 @@ Let \(M\) be any finite matroid of rank five and let \(B\) be a basis of \(M\). 
 \begin{proof}[Proof of necessity]
 In \(R_8\) every basis element is shared and \(S=\{x,y,z\}\) is independent. Thus \(U_S=S\), \(b_S=(1,1,1)\), and \(d_S=2\). The dual restricted to the shared rows is a parallel pair \(\{e_0,e_1\}\) in direct sum with a triangle \(\{e_2,e_3,e_4\}\). Consequently \(K_S\cong U_{1,2}\oplus U_{1,3}\) and \(h(K_S)=(1,3,2)\). Every pair \(T\subset S\) is live with baseline \((2,2)\), hence gap \((1,1)\). All three mixed quadrics fire live pairs. Two of the remaining squares have at most two linear divisors, whereas the fibre needs three. The same argument holds in every extension, since the stratum data depend only on \(M\mid(B\cup S)\).
 \end{proof}
+
+Exchanging \(e_4\) for \(y\) gives an avoiding basis of \(R_8\). The three remaining columns now have support sizes \(4,4,3\), while all three marked supports have size four. Indeed, in the new basis
+\[
+ e_4=e_0+e_1+e_2+y,\qquad x=e_0+e_1+e_2+e_3,\qquad z=e_2+e_3+y .
+\]
+
+In fact exactly four of the forty bases are obstructed. The Fano plane has \(28\) bases, \(12\) through a given point \(d\), so doubling \(d\) gives \(40\) bases in \(R_8^*\).
+A complementary dual basis has the marked type exactly when the doubled point has coordinates \(111\) in it, or equivalently when its three vectors sum to \(d\).
+Of the \(\binom62\) pairs among the six other points, three sum to \(d\). Each remaining pair completes uniquely to a triple with sum \(d\). Such a triple is independent since its sum is nonzero, and it is counted three times. Thus four bases are obstructed and \(36\) are avoiding.
+The preimages of the three Fano lines through \(d\) are the four-element hyperplanes of \(R_8^*\). Their complements are the three \(4\)-circuits of \(R_8\), so \(f_4=\binom84-3\). Since \(R_8\) is triangle-free and \(f_5=40\), \eqref{eq:hpoly} gives \(h(R_8)=(1,3,6,10,12,8)\).
+In particular \(g_5(R_8)=-4\). A spanning copy alone therefore gives no top-difference sign.
 
 \subsection{A simultaneous rule and the triple census}
 
@@ -311,12 +345,11 @@ Singletons are live. For a dead pair \(S=\{i,j\}\), Proposition~\ref{prop:corank
 \]
 and likewise for \(j\). Thus the rule succeeds on pairs (compare \cite{DKK} and \cite[Theorems~6.7--6.8]{Oh}). A dead five-element stratum has \(d_S=0\); six or more elements cannot be dead. Only positive-rank dead triples and quadruples remain.
 
-For a triple \(S\), the dual \(D=(M\mid(B\cup S))^*\) has rank three on eight elements with basis \(S\). Its simplification is a simple rank-three geometry on \(3\le n\le8\) points. For \(n>3\) one can delete a point outside a basis without lowering rank. Conversely, inserting a point extends a collection of pairwise disjoint old lines, including possible two-point lines, and completes the remaining pairs with ordinary lines. This gives an induction in which isomorphism is tested by preservation of dependent triples. The routine \texttt{simple\idsep planes} gives \(1,2,4,9,23,68\) geometries on \(3,4,5,6,7,8\) points. Assigning loop counts and positive class weights with total size eight, and marking an independent triple of classes for \(S\), gives the frames in Table~\ref{tab:triples}.
+For a triple \(S\), the dual \(D=(M\mid(B\cup S))^*\) has rank three on eight elements with basis \(S\). Its simplification is a simple rank-three geometry on \(3\le n\le8\) points. For \(n>3\) one can delete a point outside a basis without lowering rank. Conversely, inserting a point extends a collection of pairwise disjoint old lines, including possible two-point lines, and completes the remaining pairs with ordinary lines. This gives an induction in which isomorphism is tested by preservation of dependent triples. This construction gives \(1,2,4,9,23,68\) geometries on \(3,4,5,6,7,8\) points. Assigning loop counts and positive class weights with total size eight, and marking an independent triple of classes for \(S\), gives the frames in Table~\ref{tab:triples}.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \centering
-\caption{The \(15{,}314\) marked rank-three dual frames for triples
-(Check~1, \texttt{verify\idsep case1\idsep triples}).}
+\caption{Marked rank-three dual frames for the triple enumeration.}
 \label{tab:triples}
 \begin{tabular}{@{}lr@{}}
 \toprule
@@ -335,7 +368,8 @@ Total & \(15{,}314\)\\
 
 The \(28\) impossible frames represent one marked isomorphism class, that of \(R_8\). Running through all tie orders consistent with nondecreasing \(|P_i|\) on the positive-rank dead frames gives \(1{,}772\) distinct ordered numerical records. The rule succeeds on \(1{,}771\), failing only on the record of \(R_8\).
 
-\subsection{Quadruples: long supports and short supports}
+\FloatBarrier
+\subsection{Quadruples with long or short supports}
 
 Let \(S\) be a dead quadruple of positive minor rank. Necessarily \(d_S=1\), \(U_S=S\) is independent, all five basis elements are shared, and \(b_S=(1,1,1,1)\). Put \(L=B\cap\cl_M(S)\) and \(\lambda=|L|\). The rank-one minor \(K_S\) has \(\lambda\) loops, so we need \(h_1(K_S)=4-\lambda\) linear monomials. For \(b\in L\), let \(D_b\) be the support on \(S\) of the unique circuit in \(S\cup\{b\}\). A long support can belong to at most one proper triple; this allows us to charge forbidden linear monomials to distinct sets of loops.
 
@@ -377,15 +411,17 @@ Finally, use
 \[
  \rank_N(X)=|X|-4+\rank_{N^*}(E\setminus X)
 \]
-to extract primal stratum data, and run through all admissible tie orders. The routine \texttt{verify\idsep case1\idsep quadruples\idsep catalogue\idsep free} gives \(141{,}459\) distinct ordered records. The lexicographic rule succeeds on \(141{,}409\); all \(50\) failures contain an \(R_8\) triple. There are no new failures. With Lemma~\ref{lem:quad-long} and the triple census, this proves sufficiency in Theorem~\ref{thm:rank5-char}.
+to extract primal stratum data, and run through all admissible tie orders. Check~2 gives \(141{,}459\) distinct ordered records. The lexicographic rule succeeds on \(141{,}409\); all \(50\) failures contain an \(R_8\) triple. There are no new failures. With Lemma~\ref{lem:quad-long} and the triple census, this proves sufficiency in Theorem~\ref{thm:rank5-char}.
 
 \begin{remark}
-The uniqueness of the eight-element fixed-basis obstruction on at most eight elements also appears in the corank-three work of Pullagurla \cite{Pullagurla}. Proposition~\ref{prop:quad-dual} generates the short-support duals directly; no nine-element catalogue, such as that of Mayhew and Royle \cite{MR}, enters the enumeration.
+Pullagurla's result \cite[Proposition~6]{Pullagurla} identifies the obstructing matroid among those on at most eight elements.
+The additional issue on a larger ground set is simultaneous compatibility, since distinct quadruples can share a triple.
+Using the induced order on every face makes the fibre chosen on that triple the same in both quadruples.
 \end{remark}
 
-\section{Case 2A: Cogirth and structure of \(R_8\)-saturated cores}\label{sec:cogirth}
+\section{Cogirth when every basis meets the obstruction}\label{sec:cogirth}
 
-Recall that \(\mathcal S_5\) consists of finite \emph{simple} rank-five matroids \(P\) such that every basis \(B\) extends to a marked restriction \((P\mid(B\cup S),B)\cong R_8\). Simplicity matters for the connectivity conclusion: loops and parallel copies preserve saturation but not \(3\)-connectivity. The class is infinite. For \(k\ge1\), a projective transformation takes any basis of \(\PG(4,2^k)\) to the coordinate basis, where the binary columns of Section~\ref{sec:r8} exhibit \(R_8\).
+Let \(\mathcal S_5\) denote the class of finite \emph{simple} rank-five matroids \(P\) such that every basis \(B\) extends to a marked restriction \((P\mid(B\cup S),B)\cong R_8\). Simplicity matters for the connectivity conclusion: loops and parallel copies preserve saturation but not \(3\)-connectivity. The class is infinite. For \(k\ge1\), a projective transformation takes any basis of \(\PG(4,2^k)\) to the coordinate basis, where the binary columns of Section~\ref{sec:r8} exhibit \(R_8\).
 
 \begin{theorem}[Cogirth and structure of \(\mathcal S_5\)]\label{thm:cogirth}
 Every \(P\in\mathcal S_5\) is \(3\)-connected, satisfies \(c^*(P)\ge6\) and \(|E(P)|\ge\max(12,c^*(P)+6)\), and has at least \(7\) distinct simple parallel classes in \(P/e\) for every \(e\in E(P)\).
@@ -426,7 +462,7 @@ Suppose \(w=5\). If a basis \(I\) of \(H\) belonged to no spanning \(5\)-circuit
 Relabel \(W\) and \(J\setminus\{0\}\) so that at \(i=0\), \(a=0\) uses \(b=1,c=2\) with \(u=1,v=2\); this labels one witness and assumes no automorphism. Check~3 searches the \(51\) nontrivial partitions of \(J\) per edge, using transitivity bitmasks and degree and witness pruning. It visits \(18{,}158\) nodes at \(w=5\), and \(20\) nodes in the cross-check at \(w=4\), with zero solutions in both cases. Consequently \(c^*(P)\ge6\) and \(|E(P)|\ge c^*(P)+6\ge12\).
 \end{proof}
 
-\section{Circuit decomposition, Harris--FKG bound, and universal nesting}\label{sec:harris}
+\section{Circuit decompositions and a cogirth bound}\label{sec:harris}
 
 We first isolate the part of the independence complex of a deletion that does not survive contraction (compare Duval \cite{Duval}). Its pieces are indexed by circuits, so that signs in smaller contractions can later be used term by term.
 
@@ -450,12 +486,15 @@ For a coloop both sides of \eqref{eq:circuit-id} vanish. Otherwise an independen
 Substitute \(x=t/(1-t)\) and multiply by \((1-t)^r\). Since \(\rank(M/C)=r-|C|+1\), the right-hand side becomes that of \eqref{eq:circuit-id}, and the left becomes \(H_{M\setminus e}-(1-t)H_{M/e}=H_M-H_{M/e}\). Multiplication by \(1-t\) and coefficient extraction give \eqref{eq:g-nesting}; for \(j<r\), any nonnegative index \(j-|C|+1\) is strictly below \(\rank(M/C)\).
 \end{proof}
 
-For the top difference, the circuit identity alone does not supply a sign. We instead compare bases with one internally active element to bases with none. In dual terms the resulting inequality is
+For a coloopless rank-\(r\) matroid, Brown and Colbourn \cite{BrownColbourn} obtained \(h_{r-1}\le r h_r\), and Swartz \cite[Theorem~6.6, \(i=1\)]{Swartz2004} proved \(h_{r-1}\le (r-1)h_r+1\).
+To retain the cogirth \(c\) in the coefficient of \(h_r\), we compare bases with one internally active element to bases with none.
+At \(c=2\), \eqref{eq:harris} recovers the Brown--Colbourn bound, and Swartz's estimate is tighter when \(h_r>1\). For \(r\ge2\) and \(c\ge3\), the coefficient \(r/(c-1)\) in \eqref{eq:harris} is at most \(r-1\).
+In particular \(c\ge6\) gives \(h_4\le h_5\) in rank five.
+In terms of the dual \(N=M^*\), the inequality reads
 \[
  (\operatorname{girth}(N)-1)[y]T_N(1,y)
- \le \operatorname{corank}(N)\,T_N(1,0),\qquad N=M^*.
+ \le \operatorname{corank}(N)\,T_N(1,0).
 \]
-See \cite{Swartz2004} for related \(k\)-CM lower bounds.
 
 \begin{theorem}[Sharp cogirth activity bound]\label{thm:harris}
 Let \(M\) be any finite matroid of rank \(r\ge1\) with cogirth \(c=c^*(M)\ge2\). Then
@@ -558,21 +597,27 @@ by \eqref{eq:mac-cap} in degree \(d-1\).
 In both cases \(a'>a\) at fixed sum. If \(a<m=\binom sd\), then \(u\le s-1\) and \(a'\le\binom{u+1}{d}\le m\). Iteration reaches the desired endpoint. Taking \(m=\binom{v+j-1}{j}\), \(a=m-D_1\), \(b=m-D_2\) in \eqref{eq:mac-cap} gives subadditivity.
 \end{proof}
 
-By Macaulay's theorem and compression, \(\Phi_v^{(j)}(D)\) is the minimum degree-\((j+1)\) upward shadow of \(D\) degree-\(j\) monomials in \(v\) variables. Let \(S\) be simple and coloopless of rank \(d\in\{4,5\}\) on \(n\) points, with \(g_3(S)\ge0\), and put \(v=n-d-1\). For each line of size \(s_L\ge3\), count the triples and quadruples containing a collinear triple. No four-set contains triples from two different lines. Transforming the independent-set counts to first differences, the defects from the full polynomial ring in degrees three and four are
+By Macaulay's theorem and compression, \(\Phi_v^{(j)}(D)\) is the minimum degree-\((j+1)\) upward shadow of \(D\) degree-\(j\) monomials in \(v\) variables. Let \(S\) be simple and coloopless of rank \(d\in\{4,5\}\) on \(n\) points, and put \(v=n-d-1\).
+Write \(D_3=\binom{v+2}{3}-g_3(S)\) and \(D_4=\binom{v+3}{4}-g_4(S)\).
+A line \(L\) of size \(s_L\ge3\) contains \(\binom{s_L}{3}\) dependent triples. The four-sets containing such a triple number \((n-s_L)\binom{s_L}{3}+\binom{s_L}{4}\). No four-set is counted for two lines, and every other dependent four-set is a \(4\)-circuit. Since the coefficient of \(f_3\) in \(g_4\) is \(-(d-2)\), the first-difference formula gives
 \begin{equation}\label{eq:simple-d3d4}
  D_3=\sum_L\binom{s_L}{3},\qquad
  D_4=\sum_L\left[(v+3-s_L)\binom{s_L}{3}+\binom{s_L}{4}\right]+Q_4,
 \end{equation}
-where \(Q_4\) counts \(4\)-circuits. The coloopless rank-\((d-2)\) contraction by \(L\) has at least \(d-1\) nonloops, so \(n-s_L\ge d-1\) and \(s_L-2\le v\). The \(\binom{s_L}{3}\) cubics on \(s_L-2\) variables have upward shadow in \(v\) variables of size
+where \(Q_4\) counts \(4\)-circuits. These counting identities hold for either sign of \(g_3(S)\).
+If \(v=0\), then \(S\cong U_{d,d+1}\) and \(g_3(S)=g_4(S)=0\).
+
+For the shadow estimate, suppose \(v\ge1\) and \(g_3(S)\ge0\). Then \(0\le D_3\le\binom{v+2}{3}\).
+The coloopless rank-\((d-2)\) contraction by \(L\) has at least \(d-1\) nonloops, so \(n-s_L\ge d-1\) and \(s_L-2\le v\). The \(\binom{s_L}{3}\) cubics on \(s_L-2\) variables have upward shadow in \(v\) variables of size
 \[
  (v-s_L+2)\binom{s_L}{3}+\binom{s_L+1}{4}
  =(v+3-s_L)\binom{s_L}{3}+\binom{s_L}{4}.
 \]
-Since \(D_3\le\binom{v+2}{3}\) by \(g_3(S)\ge0\), minimality and subadditivity give \(D_4\ge\Phi_v^{(3)}(D_3)\), or
+Summing over the lines and using minimality and subadditivity gives \(D_4\ge\Phi_v^{(3)}(D_3)\), or
 \begin{equation}\label{eq:simple-g4}
  g_4(S)\le F_3(g_3(S)).
 \end{equation}
-If \(v=0\), then \(S\cong U_{d,d+1}\), with no nontrivial lines and \(g_3=g_4=0\).
+The same inequality holds in the case \(v=0\) considered above.
 
 \subsection{Low-rank preliminaries and the rank-four \(O\)-sequence lemma}
 
@@ -620,9 +665,14 @@ In \eqref{eq:g-nesting} at \(i=3\), a parallel pair accesses \(g_2\) in coloople
 \item \emph{The simple rank-four sign criterion.}
 For a simple coloopless rank-four \(S\), one has \(g_3(S)\ge0\) except for \(S\cong U_{2,3}\oplus U_{2,B+2}\), \(B\ge1\), when \(g_3(S)=-1\) and \(g_4(S)=-B<0\).
 
-Indeed, a \(5\)-circuit gives a coloopless spanning \(U_{4,5}\) with \(g_3=0\), so Fact~2 applies. For a \(4\)-circuit \(C\), colooplessness supplies two points \(x,y\notin\cl_S(C)\). Then \(S_0=S\mid(C\cup\{x,y\})\) is simple and coloopless of rank four on six points. By \eqref{eq:simple-d3d4},
-\(g_3(S_0)=1-\#\{\text{triangles in }S_0\}\).
-A triangle is the complement of a size-three class in the loopless rank-two dual. Two such classes would give \(U_{2,3}\oplus U_{2,3}\) in the primal, contrary to the \(4\)-circuit. Hence \(g_3(S)\ge g_3(S_0)\ge0\).
+Indeed, a \(5\)-circuit gives a coloopless spanning \(U_{4,5}\) with \(g_3=0\), so Fact~2 applies. For a \(4\)-circuit \(C\), colooplessness supplies two points \(x,y\notin\cl_S(C)\). Either point extends a basis of \(C\) to rank four, and deleting an element of \(C\) preserves its rank. Thus \(S_0=S\mid(C\cup\{x,y\})\) is simple and coloopless of rank four on six points.
+If \(\tau\) is its number of triangles, then \(f_1=6\), \(f_2=15\), and \(f_3=20-\tau\). Thus
+\[
+ g_3(S_0)=f_3-3f_2+6f_1-10=(20-\tau)-3\cdot15+6\cdot6-10=1-\tau .
+\]
+The complement of a triangle is a three-element parallel class in the loopless rank-two dual.
+Two such classes would exhaust its six elements, giving \(S_0\cong U_{2,3}\oplus U_{2,3}\), which has no \(4\)-circuit.
+Since \(C\) is a circuit of \(S_0\), we have \(\tau\le1\), and Fact~2 gives \(g_3(S)\ge g_3(S_0)\ge0\).
 
 In the remaining case all circuits are triangles. Two nontrivial lines cannot meet: choosing two points other than the intersection on each produces a \(4\)-circuit. Colooplessness and rank four now give \(S\cong U_{2,A+2}\oplus U_{2,B+2}\), with \(A,B\ge1\). Put \(X=\binom{A+1}{2}\), \(Y=\binom{B+1}{2}\). Expanding \((1+At+Xt^2)(1+Bt+Yt^2)\) gives
 \[
@@ -788,7 +838,7 @@ Otherwise its only coloop is \(p\), by circuit--cocircuit orthogonality as in Le
 \]
 representing \(M(K_4)\), with no rank-two flat larger than three. By \eqref{eq:rank-comp}, the same size bound holds in \(M_6=K\setminus\{h,h'\}\), so \(c^*(M_6)\ge3\).
 
-Add the points of a spanning extension of \(K\setminus q\) one at a time, ignoring loops. While \(p\) remains a coloop, each addition extends the rank-three part \(U_3\); its cogirth stays at least \(c^*(M_6)\), since a hyperplane meets a spanning restriction in a nonspanning set. The increment in \(g_3\) is \(g_2((U_3+y)/y)\ge0\) by \eqref{eq:sign-bound}. At the first addition \(y\) eliminating the coloop \(p\), including a parallel copy of \(p\), the new matroid \(U'+y\) is coloopless. Its increment \(g_2((U'+y)/y)\) is nonnegative by the coloopless rank-three sign. All subsequent additions preserve colooplessness. This proves (1) and (2).
+Add the points of a spanning extension of \(K\setminus q\) one at a time, ignoring loops. While \(p\) remains a coloop, each addition extends the rank-three part \(U_3\); its cogirth stays at least \(c^*(M_6)\), since a hyperplane meets a spanning restriction in a nonspanning set. The increment in \(g_3\) is \({g_2((U_3+y)/y)}\), which is nonnegative by \eqref{eq:sign-bound}. At the first addition \(y\) eliminating the coloop \(p\), including a parallel copy of \(p\), the new matroid \(U'+y\) is coloopless. Its increment \(g_2((U'+y)/y)\) is nonnegative by the coloopless rank-three sign. All subsequent additions preserve colooplessness. This proves (1) and (2).
 
 Finally \(N\) is spanning and coloopless, so every simple spanning extension is coloopless. Start at \(g_4(N)=12-10=2\). Each addition \(U'\to U'+e\) contributes \(g_3((U'+e)/e)\ge0\) by (1), since the contraction extends the corresponding \(K\). This proves (3).
 \end{proof}
@@ -837,14 +887,17 @@ Lemma~\ref{lem:tri-nest} now gives the conclusion for \(T\).
 
 \section{Nested colex lift and proof of Theorem~\ref{thm:main}}\label{sec:lift}
 
-A parallel extension has a natural expansion indexed by the independent sets of its simplification: specify the classes in which an extra copy is chosen, and contract those classes. We construct the corresponding monomial slices in the same order. Nesting is what allows division by a variable marking an extra copy.
+We recall the parallel-extension lemma of Wu and Peng \cite[Lemma~1]{WPBinary}, stated there for arbitrary simple matroids.
+An independent set in a parallel extension determines the classes in which an extra copy was chosen.
+Contracting those classes gives the corresponding term of its \(h\)-polynomial.
+We describe the monomial construction because division by a variable marking an extra copy is exactly where nesting is needed.
 
 \begin{lemma}[Nested colex parallel-extension lift]\label{lem:lift}
 Let \(P\) be a simple matroid of rank \(r\). For every independent set \(I\) of \(P\), put \(d_I=r-|I|\) and \(g_I=g(P/I)\). Suppose that for every independent \(I\):
 \begin{enumerate}
 \item \(\deg H_{P/I}=d_I\) (equivalently, \(P/I\) is coloopless when \(d_I\ge1\));
 \item \(g_I\) is an \(O\)-sequence; and
-\item \(g_{I\cup\{e\},j}\le g_{I,j}\) for all \(0\le j<d_I\) whenever \(I\cup\{e\}\) is independent.
+\item \(g_{I\cup\{e\},j}\le g_{I,j}\) for all \(0\le j<d_I\) whenever \(e\notin I\) and \(I\cup\{e\}\) is independent.
 \end{enumerate}
 Then every matroid \(M\) obtained from \(P\) by replacing each point \(e\in E(P)\) with a nonempty parallel class of size \(1+a_e\) (\(a_e\ge0\)), and adjoining arbitrarily many loops, has a pure \(O\)-sequence realizing \(h(M)\).
 \end{lemma}
@@ -905,76 +958,83 @@ We check the hypotheses of Lemma~\ref{lem:lift}.
 Lemma~\ref{lem:lift} now realizes \(h(M)\) for all parallel multiplicities and all added loops, including disconnected matroids such as \(\PG(4,2)\oplus U_{0,1}\).
 \end{proof}
 
-\section{Computational verification, scope, and prerequisites}\label{sec:verify}
+\section{Finite enumerations and the formal proof}\label{sec:verify}
 
-The finite parts of Theorems~\ref{thm:rank5-char} and~\ref{thm:cogirth} are the first three checks in \verifier. The other six check consequences and constructions independently; they are not additional hypotheses of the proof. The verifier uses only the Python~3.12 standard library and no external data files. It contains zero \texttt{assert} statements: a failed invariant raises \texttt{RuntimeError}. The reported outputs under \texttt{-I -B} and \texttt{-O} are identical.
+The Python program \href{https://github.com/zxcipo753/stanley-conjecture-all-rank-five-matroids/blob/main/verify_all.py}{\texttt{verify\_all.py}} tests the fibre rule on triples and quadruples (Checks~1 and~2) and excludes a five-element hyperplane complement (Check~3).
+Table~\ref{tab:verify} also lists six supplementary tests.
 
-\begin{table}[tbp]
+\emph{Formal proof of Theorem~\ref{thm:main}.}
+Starting from the rank axioms on a finite set, the Lean~4 theorem \texttt{stanley\_rank5\_unconditional} gives, in rank five, a pure order ideal with degree polynomial \eqref{eq:hpoly}.
+For an avoiding basis, Lean proves sufficiency in Theorem~\ref{thm:rank5-char} by constructing compatible fibres directly.
+For the cogirth bound in Theorem~\ref{thm:cogirth}, it verifies a refutation tree for the partition arrays at \(w=5\).
+It then proves the sign, growth and nesting conditions for the lift in Lemma~\ref{lem:lift}. The proof uses no Python output as a hypothesis.
+
+\begin{table}[!htbp]
 \centering
 \small
-\caption{Finite proof certificates and supplementary controls in \verifier.}
+\caption{Proof enumerations (Checks 1--3) and supplementary tests (Checks 4--9).}
 \label{tab:verify}
-\begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{0.25\linewidth}
- >{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}X@{}}
 \toprule
-Check & Role & Exact metrics\\
+Check & Result & Scope\\
 \midrule
-1 & Proof certificate (Thm.~\ref{thm:rank5-char}) &
-\(1,2,4,9,23,68\) planes; \(15{,}314\) frames; \(1{,}772\) records; \(1\) bad class (\(28\) frames)\\
-2 & Proof certificate (Thm.~\ref{thm:rank5-char}) &
-\(70\) size-\(7\) and \(25\) size-\(6\) dual hyperplanes; \(141{,}459\) records; \(50\) failures with \(R_8\), \(0\) new\\
-3 & Proof certificate (Thm.~\ref{thm:cogirth}) &
-\(0\) all-high-incidence five-vertex graphs; \(0\) array solutions at \(w=4\) (\(20\) nodes) and \(w=5\) (\(18{,}158\) nodes)\\
-4 & Structural control (Sec.~\ref{sec:rank4}) &
-\(30{,}516\) tests of \eqref{eq:mac-super}--\eqref{eq:mac-cap}, \(122{,}874\) tests of \(\Phi_v^{(j)}\), and \(24\) direct matroid tests of \eqref{eq:simple-d3d4}\\
-5 & Structural control (Secs.~\ref{sec:harris}--\ref{sec:rank4}) &
-\(2{,}001\) direct-sum tuples; \(100\) extensions of \(U_{2,3}\oplus U_{2,B+2}\) (\(24\) with \(g_3<0\), \(76\) with \(g_3\ge0\)); \(41\) coloop splits\\
-6 & Base-case control (Prop.~\ref{prop:core}) &
-All \(1{,}278\) labelled simple \(R_8+e\) cuts: \(\min g_3(K)=1\), \(\min g_3(K\setminus q)=0\)\\
-7 & Structural control (Sec.~\ref{sec:quintic}) &
-Explicit matching \(D\mapsto C\) on \(\F_4\) examples (\(U_{2,4},S_8\)), a nonrepresentable ten-point example, and \(40\) extensions \(R_8+e\)\\
-8 & Structural control (Sec.~\ref{sec:lift}) &
-\(\PG(4,q)\) for \(q\in\{2,3,4,5,8\}\); \(370\)-flat \(\PG(4,2)\setminus L\); explicit pure ideal for \(U_{5,11}\)\\
-9 & Explicit-ideal control (Secs.~\ref{sec:prelim}--\ref{sec:case1}) &
-Staircase ideals for all \(229\) corank-two classes with \(n\le9\) (Prop.~\ref{prop:corank2}); full \(P^*(\mathcal F)\) and \(\mathcal D_S\) purity on \(70\) distinct rank-five matroids by the single-pass Case~1 rule\\
+1 & Thm.~\ref{thm:rank5-char} &
+\(15{,}314\) marked triple frames and \(1{,}772\) positive-rank ordered records. The \(28\) obstructed frames form one marked class.\\
+2 & Thm.~\ref{thm:rank5-char} &
+\(70\) seven-element and \(25\) six-element dual hyperplanes. All \(50\) failures among \(141{,}459\) ordered records contain an \(R_8\) triple.\\
+3 & Thm.~\ref{thm:cogirth} &
+No all-high-incidence graph on five vertices. The partition search finds no solution at \(w=4\) or \(w=5\) (\(20\) and \(18{,}158\) nodes).\\
+4 & Sec.~\ref{sec:rank4} &
+\(30{,}516\) tests of \eqref{eq:mac-super}--\eqref{eq:mac-cap}, \(122{,}874\) of \(\Phi_v^{(j)}\), and \(24\) matroid tests of \eqref{eq:simple-d3d4}.\\
+5 & Secs.~\ref{sec:harris}--\ref{sec:rank4} &
+\(2{,}001\) direct-sum tuples, \(100\) extensions of \(U_{2,3}\oplus U_{2,B+2}\) (\(24\) with \(g_3<0\)), and \(41\) coloop splits.\\
+6 & Prop.~\ref{prop:core} &
+All \(1{,}278\) labelled simple \(R_8+e\) cuts give \(\min g_3(K)=1\) and \(\min g_3(K\setminus q)=0\) over the applicable cases.\\
+7 & Sec.~\ref{sec:quintic} &
+Circuit matchings on \(\F_4\) examples with \(U_{2,4}\) and \(S_8\) minors, a nonrepresentable ten-point example, and \(40\) extensions of \(R_8\).\\
+8 & Sec.~\ref{sec:lift} &
+\(\PG(4,q)\) for \(q=2,3,4,5,8\), the \(370\) flats of \(\PG(4,2)\setminus L\) for a line \(L\), and an explicit pure ideal for an asymmetric parallel extension of \(U_{5,11}\).\\
+9 & Secs.~\ref{sec:prelim}--\ref{sec:case1} &
+Staircase ideals for all \(229\) corank-two classes on at most nine elements. Full ideals \(P^*(\mathcal F)\) and exterior sets \(\mathcal D_S\) on \(70\) rank-five examples.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\subsection*{Correctness specification for Checks 1--3}
+\FloatBarrier
+\subsection*{Completeness of the enumerations}
 
-The following five points explain the spanning tests, identifications, and pruning decisions used in the proof enumerations.
 \begin{enumerate}
 \item \emph{Unused primal basis points (Check~1).}
-In \texttt{triple\idsep nodes}, independence of \(U_T\cup X\), with \(X\) among the shared rows of \(T\subseteq S\), is tested by dual spanning of the complement. An unused primal basis point has dual fundamental support disjoint from \(T\), by basis exchange. It is therefore in the dual closure of \(S\setminus T\), which is already in the complement. Omitting the unused point does not change the test.
+Independence of \(U_T\cup X\), with \(X\) a subset of the shared rows of \(T\subseteq S\), is equivalent to the complement spanning the dual. An unused primal basis point has dual fundamental support disjoint from \(T\), by basis exchange. It is therefore in the dual closure of \(S\setminus T\), which is already in the complement. Omitting the unused point does not change the test.
 
-\item \emph{The rank-three prefilter (Check~2).}
-The test \texttt{rk8[bm \& 255] == 3} concerns \(B\setminus\{w\}\subseteq H^*\) before \(w=b^*\) is added. Independence of \(S\) in the primal is equivalent to \(B\) spanning the rank-four dual. Since \(w\) supplies only one rank and lies outside \(H^*\), the preceding four elements of \(B\) must have rank three.
+\item \emph{The rank-three test (Check~2).}
+Independence of \(S\) in the primal is equivalent to \(B\) spanning the rank-four dual.
+The four elements of \(B\setminus\{w\}\) lie in the hyperplane \(H^*\), and \(w=b^*\) lies outside it.
+Thus they must have rank three, which can be tested before adding \(w\).
 
 \item \emph{Modular-cut prefix search (Check~2).}
-In \texttt{enum\idsep modcuts\idsep not\idsep H}, consider a target admissible nonempty cut \(\mathcal M\) containing the current closed family. On the path to \(\mathcal M\), choose the earliest candidate flat of \(\mathcal M\) not yet present. Upward closure and modular-pair intersection after this choice stay inside \(\mathcal M\); no earlier skipped candidate on this path can be introduced. Thus prefix pruning removes duplicate paths without losing the canonical path to any admissible cut.
+Consider an admissible nonempty modular cut \(\mathcal M\) containing the current closed family. On the path to \(\mathcal M\), choose the earliest candidate flat of \(\mathcal M\) not yet present. Upward closure and modular-pair intersection after this choice stay inside \(\mathcal M\); no earlier skipped candidate on this path can be introduced. Thus prefix pruning removes duplicate paths without losing the canonical path to any admissible cut.
 
 \item \emph{Orbit keys (Check~2).}
 The ranks on subsets avoiding \(v\) in \(N_8\) are fixed by \(H^*\oplus\{u\}\). Ranks on subsets containing \(v\) therefore determine the entire labelled extension. Canonicalizing this half-table under \(\Aut(H^*)\), acting with the outside labels fixed, identifies only isomorphic pairs \((N_8,H^*)\). Interchanging the two outside points introduces no missing distinction: over a subset of \(H^*\), either outside point alone increases rank by one.
 
-\item \emph{Backtracking state (Check~3).}
-In \texttt{verify\idsep cogirth\idsep ge\idsep 6}, the routine \texttt{check\idsep vertex\idsep feasible} tests \(a\in W\) only after every edge incident to \(a\) is assigned. An unassigned chord between candidate neighbors is treated optimistically, not read as a constraint. Thus entries of the mutable array \texttt{assign} left from a later stage of a previous branch cannot cause rejection.
+\item \emph{Partial witnesses (Check~3).}
+The search tests a vertex \(a\in W\) only after all edges incident to \(a\) have been assigned.
+If a chord between two possible witness neighbors is still unassigned, the pair remains eligible.
+A vertex is rejected only when the currently assigned edges exclude every possible witness.
 \end{enumerate}
 
-\subsection*{Scope and self-containment}
-
-\emph{Prerequisites.}
-The proof rests on standard textbook matroid theory \cite{Oxley,Bjorner}, Macaulay's theorem \cite{Macaulay}, and Checks~1--3. Theorem~\ref{thm:oh}, Proposition~\ref{prop:corank2}, and the three-class algebra argument in Section~\ref{sec:rank4} supply the results that might otherwise be invoked from \cite{Oh,DKK,Swartz2003}. References to unrefereed work indicate provenance, not a proof dependency. Proposition~\ref{prop:quad-dual} replaces a catalogue lookup by a generation procedure from rank-three geometries.
+\subsection*{Tests on explicit matroids}
 
 \emph{Monomial-level tests (Check~9).}
-The staircase test covers all \(229\) corank-two isomorphism classes on at most nine elements; coloops are removed before Proposition~\ref{prop:corank2} is applied, without changing \(H\) or corank. Separately, the single-pass descending-lexicographic rule, with no backtracking between strata, constructs the full sets \(P^*(\mathcal F)\) and \(\mathcal D_S\) on \(70\) rank-signature-distinct rank-five matroids. The examples include Vam\'os coextensions and cuts; examples from the non-Pappus, non-Desargues, and Fano configurations; \(\F_4\)-extensions with \(S_8\) and \(U_{2,4}\) minors; and \(R_8\) plus a free point, with failure on the \(R_8\) basis and success on an avoiding basis. They also include asymmetric parallel weightings with loops and coloops, sparse paving matroids, and \(50\) distinct \(\F_3/\F_4\) four-point-line matroids. The tests check downward closure, purity in degree \(d\), the degree sequence \(h(M)\), and the disjoint stratum product \eqref{eq:stratum-prod}.
+The staircase test covers all \(229\) corank-two isomorphism classes on at most nine elements; coloops are removed before Proposition~\ref{prop:corank2} is applied, without changing \(H\) or corank. Separately, the single-pass descending-lexicographic rule, with no backtracking between strata, constructs the full sets \(P^*(\mathcal F)\) and \(\mathcal D_S\) on \(70\) rank-five matroids with distinct rank signatures. The examples include Vam\'os coextensions and cuts; examples from the non-Pappus, non-Desargues, and Fano configurations; \(\F_4\)-extensions with \(S_8\) and \(U_{2,4}\) minors; and \(R_8\) plus a free point, with failure on the \(R_8\) basis and success on an avoiding basis. They also include asymmetric parallel weightings with loops and coloops, sparse paving matroids, and \(50\) distinct \(\F_3/\F_4\) four-point-line matroids. The tests check downward closure, purity in degree \(d\), the degree sequence \(h(M)\), and the disjoint stratum product \eqref{eq:stratum-prod}.
 
 \emph{Nonrepresentable examples (Checks~6--7).}
 Check~6 treats all \(1{,}278\) labelled simple rank-preserving single-point extensions \(R_8+e\), including \(56\) unordered (\(112\) oriented) parallel-pair incidences, \(15\) unordered uncollapsed nonbinary incidences, and one unordered coloop incidence on \(\{h,h'\}\). For Check~7, the minor \(R_8/e_0\cong F_7^*\) forces characteristic two in any representation. Normalize the five basis columns and the first coordinates of \(x,y,z\); the three \(4\)-circuits equate the entries of the witness columns on their common support, leaving all nonzero entries equal to \(1\) up to row and column rescaling. A representing extension point must therefore annihilate the binary normal of every included hyperplane. If an omitted hyperplane has normal in the \(\F_2\)-span of these normals, its normal must also vanish on that point, a contradiction over every field. Of the \(1{,}278\) cuts, \(965\) satisfy this obstruction. A principal line extension of one of them gives the ten-point nonrepresentable test matroid with triangles.
 
 \section*{Author contributions and use of AI}
 
-Qian Peng and Peiwei Wu conceived the research program, chose the rank-five problem, directed the proof strategy, and take responsibility for the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the mathematical framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, Lean 4 formalization, and manuscript drafting.
 
 \begin{thebibliography}{99}
 
@@ -988,6 +1048,12 @@ Cambridge Univ.\ Press, Cambridge, 1992, pp.~226--283.
 M.~Boij, J.~Migliore, R.~M.~Mir\'o-Roig, U.~Nagel, and F.~Zanello,
 \emph{On the Shape of a Pure \(O\)-Sequence},
 Mem.\ Amer.\ Math.\ Soc.\ \textbf{218} (2012), no.~1024.
+
+\bibitem{BrownColbourn}
+J.~I.~Brown and C.~J.~Colbourn,
+Non-Stanley bounds for network reliability,
+\emph{J.~Algebraic Combin.} \textbf{5} (1996), 13--36.
+\doi{10.1023/A:1022484229443}.
 
 \bibitem{CKV}
 A.~Constantinescu, T.~Kahle, and M.~Varbaro,
@@ -1033,7 +1099,7 @@ Matroids with nine elements,
 C.~Merino,
 The chip firing game and matroid complexes,
 in \emph{Discrete Models: Combinatorics, Computation, and Geometry (Paris, 2001)},
-Discrete Math.\ Theor.\ Comput.\ Sci.\ Proc., AA, 2001, pp.~245--255.
+Discrete Math.\ Theor.\ Comput.\ Sci.\ Proc., AA, 2001, pp.~245--256. \doi{10.46298/dmtcs.2278}.
 
 \bibitem{MNRV}
 C.~Merino, S.~D.~Noble, M.~Ram\'irez-Ib\'a\~nez, and R.~Villarroel-Flores,
@@ -1048,7 +1114,7 @@ Generalized permutohedra, \(h\)-vectors of cotransversal matroids and pure \(O\)
 \bibitem{Oh}
 S.~Oh,
 Relaxed coparking functions and Stanley's conjecture for matroid \(h\)-vectors,
-preprint, \texttt{arXiv:2609.17446v2} (2026).
+preprint (2026), \href{https://arxiv.org/abs/2609.17446}{\texttt{arXiv:2609.17446}}.
 
 \bibitem{Oxley}
 J.~Oxley,
@@ -1057,8 +1123,8 @@ Oxford University Press, Oxford, 2011.
 
 \bibitem{Pullagurla}
 A.~R.~Pullagurla,
-Suho Oh fibre systems and pure \(O\)-sequences for corank-\(3\) matroids: weighted classes and bounded-line cosimple duals,
-preprint, \doi{10.5281/zenodo.24908685} (2026).
+Suho Oh fibre systems and pure \(O\)-sequences for corank-\(3\) matroids: weighted classes and bounded-line cosimple duals (computer-assisted),
+preprint (2026), \doi{10.5281/zenodo.24908685}.
 
 \bibitem{Schweig}
 J.~Schweig,
@@ -1080,6 +1146,16 @@ E.~Swartz,
 E.~Swartz,
 Lower bounds for \(h\)-vectors of \(k\)-CM, independence, and broken circuit complexes,
 \emph{SIAM J.\ Discrete Math.} \textbf{18} (2004), 647--661.
+
+\bibitem{WPBinary}
+P.~Wu and Q.~Peng,
+Pure \(O\)-sequences for rank-five binary matroids and graphic matroids of rank at most six,
+preprint (2026), \doi{10.5281/zenodo.25064759}.
+
+\bibitem{WPBasis}
+P.~Wu and Q.~Peng,
+Pure \(O\)-sequences for rank-five matroids, graphic matroids of rank at most eight, and spanning-tree obstructions,
+preprint (2026), \doi{10.5281/zenodo.25068834}.
 
 \end{thebibliography}
 

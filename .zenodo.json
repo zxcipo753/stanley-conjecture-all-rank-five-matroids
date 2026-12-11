@@ -57,14 +57,14 @@
       }
     ],
     "publisher": "Zenodo",
-    "publication_date": "2026-12-11",
-    "version": "2.0.0",
+    "publication_date": "2026-12-12",
+    "version": "2.1.0",
     "languages": [
       {
         "id": "eng"
       }
     ],
-    "description": "<p>We prove unconditionally that the h-vector of the independence complex of every finite rank-five matroid is a pure O-sequence, with no restriction on representability, excluded minors, loops, or parallel multiplicities, and with no dependence on unrefereed preprints or external matroid catalogues.</p><p>The proof splits along a dichotomy on the simplification P = si(M). First, we give a self-contained proof in all ranks of the fibre-system purity theorem (via series-class inclusion–exclusion for the h-polynomial and a permutation-box decomposition of exterior avoiding strata for purity), together with an explicit two-variable staircase ideal realizing every corank-two h-vector, and prove that a basis of an arbitrary finite rank-five matroid carries a fibre system if and only if no three nonbasis elements form a single marked eight-element binary restriction R_8 (a series extension of F_7^*). All 15,314 marked triple frames and 141,459 ordered short-support quadruple records are generated directly from rank-three geometries and rank-four modular cuts.</p><p>Second, for the infinite residual class S_5 of simple rank-five matroids in which every basis sees R_8 (including PG(4,2^k) for every k >= 1), we prove that every P in S_5 is 3-connected and has cogirth at least 6. A random-priority Harris correlation inequality h_{r-1}(M) <= (r/(c*(M)-1)) h_r(M) provides universal first-difference nonnegativity and contraction nesting; a self-contained rank-three criterion (combining a monomial-block construction with a three-class commutative graded algebra quotient), a rank-four shadow lemma, a three-term triangle-splitting rule proved via a closure-preserving injective circuit matching, and a binary-core sign certificate on R_8 that persists in arbitrary nonrepresentable extensions establish all Macaulay bounds needed to nest compressed colex ideals and construct an explicit pure order ideal for every parallel extension of every P in S_5.</p>",
+    "description": "<p>We prove that the h-vector of the independence complex of every finite rank-five matroid is a pure O-sequence. The result allows loops, coloops and arbitrary parallel multiplicities.</p><p>A basis admits compatible coparking fibres precisely when it avoids a marked eight-element binary restriction R<sub>8</sub>. We give a catalogue-free proof of this criterion. If every basis of the simplification meets the obstruction, its cogirth is at least six. For a rank-r matroid of cogirth c ≥ 2, the sharp bound (c − 1)h<sub>r−1</sub> ≤ r h<sub>r</sub> controls first differences. Shadow estimates and a triangle induction then yield nested monomial ideals that realize the h-vector.</p><p>This revision gives a basis exchange example for R<sub>8</sub>, explains how the cogirth bound compares with classical estimates and clarifies the contraction argument. A second proof constructs the fibres directly in place of the two fibre enumerations.</p>",
     "subjects": [
       {
         "subject": "Matroid theory"
@@ -108,11 +108,11 @@
   },
   "files": {
     "enabled": true,
-    "default_preview": "stanley-conjecture-all-rank-five-matroids.pdf"
+    "default_preview": "stanley-rank-five-matroids.pdf"
   },
   "pids": {
     "doi": {
-      "identifier": "10.5281/zenodo.25073896",
+      "identifier": "10.5281/zenodo.25094531",
       "provider": "datacite"
     }
   }
