@@ -1,4 +1,4 @@
-import StanleyRank5.SpecGate
+import StanleyRank5.Core
 import StanleyRank5.Macaulay
 
 namespace StanleyRank5.Colex

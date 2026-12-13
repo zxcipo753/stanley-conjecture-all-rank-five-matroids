@@ -57,14 +57,14 @@
       }
     ],
     "publisher": "Zenodo",
-    "publication_date": "2026-12-12",
-    "version": "2.1.0",
+    "publication_date": "2026-12-14",
+    "version": "2.2.0",
     "languages": [
       {
         "id": "eng"
       }
     ],
-    "description": "<p>We prove that the h-vector of the independence complex of every finite rank-five matroid is a pure O-sequence. The result allows loops, coloops and arbitrary parallel multiplicities.</p><p>A basis admits compatible coparking fibres precisely when it avoids a marked eight-element binary restriction R<sub>8</sub>. We give a catalogue-free proof of this criterion. If every basis of the simplification meets the obstruction, its cogirth is at least six. For a rank-r matroid of cogirth c ≥ 2, the sharp bound (c − 1)h<sub>r−1</sub> ≤ r h<sub>r</sub> controls first differences. Shadow estimates and a triangle induction then yield nested monomial ideals that realize the h-vector.</p><p>This revision gives a basis exchange example for R<sub>8</sub>, explains how the cogirth bound compares with classical estimates and clarifies the contraction argument. A second proof constructs the fibres directly in place of the two fibre enumerations.</p>",
+    "description": "<p>We prove that the independence complex of every finite rank-five matroid has a pure O-sequence as its h-vector, without enumeration of matroids or computer certificates. The result allows loops, coloops, and arbitrary parallel multiplicities.</p><p>At a fixed basis, forbidden linear and quadratic monomials are accounted for by loops and parallel pairs in small contractions, showing that a marked eight-element binary restriction R<sub>8</sub> is the unique obstruction to Oh's fibre system. If every basis of the simplification meets R<sub>8</sub>, a witness-capacity count forces cogirth at least six. Nested order ideals for all contractions are then constructed via shadow-deficit estimates and a triangle deletion that preserves a spanning copy of R<sub>8</sub>.</p><p>This revision expands the paper to a self-contained 30-page exposition and establishes strengthened structural results in arbitrary rank: the full-range cogirth inequality (c &minus; 1)h<sub>j&minus;1</sub> &le; j h<sub>j</sub> (1 &le; j &le; r) with complete characterization of equality at and below the top (Theorem 5.2), sharp sign and contraction-nesting corollaries (Corollary 5.3), a two-miss first-element comparison for high-girth matroids (Lemma 5.4), general first-circuit-size Macaulay shadow-defect identities (Lemma 6.2), the exact rank-four top-clipped O-sequence equivalence (Lemma 6.3), a strengthened parallel-extension lift showing that first differences of every contraction form an O-sequence (Lemma 8.1), an arbitrary-rank pure-realization theorem for parallel extensions of simple rank-r matroids of girth at least r &minus; 1 under (c &minus; 4)m + c &ge; 2r or c(c &minus; 3) &ge; 2r with strict positivity and a rank-six non-paving non-truncation example (Theorem 1.2), and the sharp rank-six girth-and-cogirth-five corollary (Corollary 8.2).</p>",
     "subjects": [
       {
         "subject": "Matroid theory"
@@ -96,9 +96,9 @@
     "related_identifiers": [
       {
         "scheme": "url",
-        "identifier": "https://github.com/zxcipo753/stanley-conjecture-all-rank-five-matroids",
+        "identifier": "https://github.com/zxcipo753/stanley-conjecture-all-rank-five-matroids/releases/tag/v2.2.0",
         "relation_type": {
-          "id": "issupplementto"
+          "id": "issupplementedby"
         },
         "resource_type": {
           "id": "software"
@@ -108,11 +108,11 @@
   },
   "files": {
     "enabled": true,
-    "default_preview": "stanley-rank-five-matroids.pdf"
+    "default_preview": "main.pdf"
   },
   "pids": {
     "doi": {
-      "identifier": "10.5281/zenodo.25094531",
+      "identifier": "10.5281/zenodo.25168221",
       "provider": "datacite"
     }
   }

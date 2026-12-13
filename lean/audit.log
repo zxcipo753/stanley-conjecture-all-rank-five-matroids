@@ -1,0 +1,11 @@
+Source audit passed for 25 files, 41787 lines. 0 forbidden constructs, 829 named theorems, 8 paper additions, 9 spec gates, 36 required targets.
+Build and theorem axiom checks passed for 4682 public declarations.
+Checked proof export 4e829b726d5f2413d69b9d7a27516556c07ccf9627622ddb2c6b5b357a64de8c.
+Replaying leanchecker --from-export ...
+  PASS (109.48s)
+Replaying leanchecker-paranoid --from-export ...
+  PASS (134.26s)
+Replaying Rust nanoda_bin ...
+  PASS (26.11s)
+All requested checks passed. Rust checked 10383 declarations with zero errors.
+AUDIT_RC=0 SECONDS=486

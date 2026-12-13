@@ -1,4 +1,4 @@
-import StanleyRank5.SpecGate
+import StanleyRank5.Core
 import StanleyRank5.Macaulay
 import StanleyRank5.Colex
 import StanleyRank5.MatroidBasic
@@ -454,54 +454,12 @@ theorem hTransform_rank_succ (r : Nat) (f : Nat → Int) (hf : ∀ i, r < i → 
     rw [hlast, hbody]
     omega
 
-/-- `fCoeff` split at any nonloop `e` (whether coloop or not). -/
-theorem fCoeff_nonloop_split {n : Nat} (M : FinMatroid n) {e : Fin n} (hnl : ¬ IsLoop M e) (i : Nat) :
-    M.fCoeff i = (deleteElem M e).fCoeff i + (if 1 ≤ i then (contractElem M e).fCoeff (i - 1) else 0) := by
+/-- Count independent sets marked at a specified point. -/
+theorem fCoeff_marked {n : Nat} (M : FinMatroid n) {e : Fin n} (hnl : ¬ IsLoop M e) (i : Nat) :
+    (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i) && A e) =
+      (if 1 ≤ i then (contractElem M e).fCoeff (i - 1) else 0) := by
   have hr1 : M.rk (sing e) = 1 := (not_isLoop_iff_rk_one M e).mp hnl
-  -- Split independent sets of size i into those with A e = false and A e = true
-  have hpart :
-      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i)) =
-      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i) && !A e) +
-      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i) && A e) := by
-    have aux : ∀ (l : List (Subset n)) (p q : Subset n → Bool),
-        l.countP p = l.countP (fun x => p x && !q x) + l.countP (fun x => p x && q x) := by
-      intro l p q
-      induction l with
-      | nil => rfl
-      | cons a r ih =>
-        simp only [List.countP_cons]
-        cases p a <;> cases q a <;> simp [ih] <;> omega
-    exact aux (allSubsets n) _ (fun A => A e)
   unfold FinMatroid.fCoeff
-  rw [hpart]
-  -- First term = (deleteElem M e).fCoeff i
-  have h1 :
-      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i) && !A e) =
-      (allSubsets n).countP (fun A => (deleteElem M e).isIndep A && decide (card A = i)) := by
-    have hpred : ∀ A : Subset n,
-        (M.isIndep A && decide (card A = i) && !A e) =
-        ((deleteElem M e).isIndep A && decide (card A = i)) := by
-      intro A
-      cases hAe : A e
-      · have her : erase A e = A := by
-          apply subset_ext; intro x; unfold erase
-          by_cases hxe : x = e
-          · subst hxe; simp [hAe]
-          · simp [hxe]
-        have hind : (deleteElem M e).isIndep A = M.isIndep A := by
-          unfold FinMatroid.isIndep; rw [deleteElem_rk, her]
-        simp [hind]
-      · have hnot : (deleteElem M e).isIndep A = false := by
-          unfold FinMatroid.isIndep
-          rw [deleteElem_rk]
-          have hle := M.rk_le_card (erase A e)
-          have hc := card_erase_of_true hAe
-          have hne : M.rk (erase A e) ≠ card A := by omega
-          simp [hne]
-        simp [hnot]
-    simp [hpred]
-  rw [h1]
-  congr 1
   -- Second term = if 1 ≤ i then (contractElem M e).fCoeff (i - 1) else 0
   by_cases hi : 1 ≤ i
   · simp only [hi, ↓reduceIte]
@@ -573,6 +531,55 @@ theorem fCoeff_nonloop_split {n : Nat} (M : FinMatroid n) {e : Fin n} (hnl : ¬ 
         have hc := card_erase_of_true h12.2
         omega
     rw [hnil]; rfl
+
+/-- `fCoeff` split at any nonloop `e` (whether coloop or not). -/
+theorem fCoeff_nonloop_split {n : Nat} (M : FinMatroid n) {e : Fin n} (hnl : ¬ IsLoop M e) (i : Nat) :
+    M.fCoeff i = (deleteElem M e).fCoeff i + (if 1 ≤ i then (contractElem M e).fCoeff (i - 1) else 0) := by
+  -- Split independent sets of size i into those with A e = false and A e = true
+  have hpart :
+      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i)) =
+      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i) && !A e) +
+      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i) && A e) := by
+    have aux : ∀ (l : List (Subset n)) (p q : Subset n → Bool),
+        l.countP p = l.countP (fun x => p x && !q x) + l.countP (fun x => p x && q x) := by
+      intro l p q
+      induction l with
+      | nil => rfl
+      | cons a r ih =>
+        simp only [List.countP_cons]
+        cases p a <;> cases q a <;> simp [ih] <;> omega
+    exact aux (allSubsets n) _ (fun A => A e)
+  unfold FinMatroid.fCoeff
+  rw [hpart]
+  -- First term = (deleteElem M e).fCoeff i
+  have h1 :
+      (allSubsets n).countP (fun A => M.isIndep A && decide (card A = i) && !A e) =
+      (allSubsets n).countP (fun A => (deleteElem M e).isIndep A && decide (card A = i)) := by
+    have hpred : ∀ A : Subset n,
+        (M.isIndep A && decide (card A = i) && !A e) =
+        ((deleteElem M e).isIndep A && decide (card A = i)) := by
+      intro A
+      cases hAe : A e
+      · have her : erase A e = A := by
+          apply subset_ext; intro x; unfold erase
+          by_cases hxe : x = e
+          · subst hxe; simp [hAe]
+          · simp [hxe]
+        have hind : (deleteElem M e).isIndep A = M.isIndep A := by
+          unfold FinMatroid.isIndep; rw [deleteElem_rk, her]
+        simp [hind]
+      · have hnot : (deleteElem M e).isIndep A = false := by
+          unfold FinMatroid.isIndep
+          rw [deleteElem_rk]
+          have hle := M.rk_le_card (erase A e)
+          have hc := card_erase_of_true hAe
+          have hne : M.rk (erase A e) ≠ card A := by omega
+          simp [hne]
+        simp [hnot]
+    simp [hpred]
+  rw [h1]
+  congr 1
+  exact fCoeff_marked M hnl i
 
 /-- Deletion-contraction for `hCoeff` at any nonloop, noncoloop `e`. -/
 theorem hCoeff_del_contract {n : Nat} (M : FinMatroid n) {e : Fin n}

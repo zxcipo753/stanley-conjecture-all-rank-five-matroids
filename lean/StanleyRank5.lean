@@ -1,3 +1,4 @@
+import StanleyRank5.Core
 import StanleyRank5.SpecGate
 import StanleyRank5.Macaulay
 import StanleyRank5.Colex
@@ -11,4 +12,13 @@ import StanleyRank5.FibrePurity
 import StanleyRank5.Case1Pairs
 import StanleyRank5.Case1TriplesD2
 import StanleyRank5.Case1QuadruplesAndMain
+import StanleyRank5.GeneralRank
+import StanleyRank5.Shadow
+import StanleyRank5.ParallelLift
+import StanleyRank5.Incidence
+import StanleyRank5.TwoMiss
+import StanleyRank5.HarrisRange
+import StanleyRank5.ActivitySwap
+import StanleyRank5.HarrisEquality
+import StanleyRank5.LongCircuits
 import StanleyRank5.Audit

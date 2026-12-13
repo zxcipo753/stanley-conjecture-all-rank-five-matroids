@@ -22,7 +22,37 @@ PACKAGE = "StanleyRank5"
 AUDIT = PACKAGE + ".Audit"
 VERSION = "4.35.0"
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
-FORBIDDEN = re.compile(r"\b(?:sorry|admit|axiom|native_decide|sorryAx|unsafe|implemented_by|extern)\b")
+FORBIDDEN = re.compile(
+    r"\b(?:sorry|admit|axiom|native_decide|sorryAx|unsafe|implemented_by|extern)\b"
+    r"|\bset_option\s+linter\."
+)
+PAPER = {
+    "Theorem1_2": "thm_long_circuits",
+    "Theorem5_2": "thm_harris",
+    "Corollary5_3": "cor_nest",
+    "Lemma5_4": "lem_twomiss",
+    "Lemma6_2": "lem_shadow_general",
+    "Lemma6_3": "lem_rank4_iff",
+    "Lemma8_1": "lem_lift_strengthened",
+    "Corollary8_2": "cor_rank6_girth_cogirth_5",
+}
+GATES = {"spec_gate_1_1": "StanleyRank5Statement"}
+GATES.update({"spec_gate_" + k[-3:]: k + "_Statement" for k in PAPER})
+REQUIRED = {
+    PACKAGE + "." + name for name in (
+        "Case1QuadruplesAndMain.stanley_rank5_unconditional",
+        "Macaulay.mac_super", "Colex.colexIdeal_isOrderIdeal", "Colex.colexIdeal_layerCount",
+        "NestedColex.nested_colex_lift", "Rank4Lemma.rank4_mac_lemma",
+        "CircuitAndSign.harris_cogirth_bound", "FullPaper.thm_harris_full",
+        "FullPaper.thm_harris_equality", "FullPaper.cor_nest_sign",
+        "FullPaper.thm_harris_top_equality", "FullPaper.harris_below_lower_bound",
+        "FullPaper.cor_nest_contraction", "FullPaper.realize_o",
+        "FullPaper.cogirth_spec", "FullPaper.cogirth_ge_iff", "FullPaper.hasCogirth_iff",
+        "Audit.verified_full_bundle", "Audit.verified_bundle",
+    )
+} | {AUDIT + "." + gate for gate in GATES} | {
+    PACKAGE + ".FullPaper." + name for name in PAPER.values()
+}
 PRINT = re.compile(r"^#print axioms ([.\w]+)$", re.MULTILINE)
 AXIOMS = re.compile(r"'([^']+)' depends on axioms:\s*\[([^\]]*)\]")
 EMPTY = re.compile(r"'([^']+)' does not depend on any axioms")
@@ -61,37 +91,110 @@ def checked(cmd, env, *, stdin=None):
     return proc.stdout
 
 
+def source_targets(sources):
+    """Check the import closure and the named proof obligations without elaboration."""
+    public, visited, stack = set(), set(), set()
+
+    def visit(module):
+        require(module not in stack, f"Cyclic import at {module}")
+        if module in visited:
+            return
+        require(module in sources, f"Missing module {module}")
+        stack.add(module)
+        for name in re.findall(r"^\s*(?:public\s+)?import\s+(\S+)", sources[module], re.M):
+            if name.split(".")[0] != "Init":
+                visit(name)
+        visited.add(module)
+        stack.remove(module)
+
+    visit(AUDIT)
+    for module in visited:
+        ns = re.search(r"^namespace\s+(\S+)", sources[module], re.M)
+        if ns:
+            public.update(ns[1] + "." + name for name in re.findall(
+                r"^\s*(?:@\[[^\n]+\]\s+)?theorem\s+([^\s:]+)", sources[module], re.M))
+    visit(PACKAGE)
+    require(AUDIT in re.findall(r"^import (\S+)", sources[PACKAGE], re.M), "Root omits Audit")
+    spec, audit = sources[PACKAGE + ".SpecGate"], sources[AUDIT]
+    printed = PRINT.findall(audit)
+    require(len(printed) == len(set(printed)), "Duplicate explicit audit target")
+    require(REQUIRED <= set(printed), f"Missing #print axioms for {sorted(REQUIRED - set(printed))}")
+    require(set(printed) <= public, f"Missing named theorem(s) {sorted(set(printed) - public)}")
+    for gate, statement in GATES.items():
+        require(re.search(rf"^def {statement}\s*:\s*Prop\s*:=", spec, re.M),
+                f"Missing statement {statement}")
+        require(re.search(rf"^theorem {gate}\s*:\s*{statement}\s*=\s*\("
+                          r"(?:(?!\n(?:theorem|def) ).)*?\)\s*:=\s*rfl\s*$", audit, re.M | re.S),
+                f"Missing definitional comparison for {statement}")
+    full = re.search(r"^theorem verified_full_bundle\s*:(.*?)\s*:=\s*(.*?)"
+                     r"(?=^theorem verified_bundle\s*:)", audit, re.M | re.S)
+    require(full, "Missing full bundle declaration")
+    statement_text, proof_text = full.groups()
+    for key, proof in PAPER.items():
+        require(re.search(rf"\b{key}_Statement\b", statement_text) and
+                re.search(rf"\b{proof}\b", proof_text),
+                f"Full bundle is missing {key} or its proof")
+        require(any(re.search(rf"^theorem {proof}\s*:\s*{key}_Statement\s*:=", src, re.M)
+                    for src in sources.values()), f"Incorrect declared target for {proof}")
+    for name in ("stanley_rank5_unconditional", "mac_super", "colexIdeal_isOrderIdeal",
+                 "colexIdeal_layerCount"):
+        require(re.search(rf"\b{name}\b", proof_text), "Missing original proof " + name)
+    require("verified_full_bundle.1" in audit.split("theorem verified_bundle :", 1)[-1],
+            "Original bundle must be recovered from the full certificate")
+    # The earlier report is evidence for names only, never for the current proof checks.
+    baseline = ROOT / "audit_report.json"
+    if baseline.is_file():
+        legacy = {t for t in json.loads(baseline.read_bytes()).get("axioms", {})
+                  if t.startswith(PACKAGE + ".") and t.count(".") == 2 and "._" not in t}
+        require(legacy <= public, f"Missing original theorem(s) {sorted(legacy - public)}")
+    return sorted(public)
+
+
 def source_audit():
     files = sorted(p for p in ROOT.rglob("*.lean")
                    if not {".lake", ".git"}.intersection(p.relative_to(ROOT).parts))
-    counts, digests, findings = {}, {}, []
+    counts, digests, findings, sources = {}, {}, [], {}
     for path in files:
         lines = path.read_text(encoding="utf-8").splitlines()
         name = str(path.relative_to(ROOT))
         counts[name] = len(lines)
         digests[name] = sha256(path)
-        for number, line in enumerate(lines, 1):
-            if FORBIDDEN.search(line):
-                findings.append(f"{name}:{number}: {line.strip()}")
+        code = "\n".join(line.partition("--")[0] for line in lines)
+        for hit in FORBIDDEN.finditer(code):
+            number = code.count("\n", 0, hit.start()) + 1
+            findings.append(f"{name}:{number}: {lines[number - 1].strip()}")
+        # Ignore documentation when identifying imports and declarations.
+        code = re.sub(r"/-.*?-/", "", "\n".join(lines), flags=re.S)
+        code = re.sub(r"--[^\n]*", "", code)
+        sources[".".join(path.relative_to(ROOT).with_suffix("").parts)] = code
+        for number, line in enumerate(code.splitlines(), 1):
             match = re.match(r"^\s*(?:public\s+)?import\s+(\S+)\s*$", line)
             if match and match[1].split(".")[0] not in ("Init", PACKAGE):
                 findings.append(f"{name}:{number}: external import {match[1]}")
     require(not findings, "\n".join(findings))
     require((ROOT / "lean-toolchain").read_text().strip() == "leanprover/lean4:v" + VERSION,
             "Unexpected Lean toolchain pin")
+    require(sha256(ROOT / "lakefile.toml") ==
+            "59d4a739b2e32a30c475d0cebe1655af23842dc3067f6e3391a864708443ac63",
+            "The pinned zero-dependency Lake configuration has changed")
     if (ROOT / "lake-manifest.json").exists():
         manifest = json.loads((ROOT / "lake-manifest.json").read_bytes())
         require(manifest.get("packages", []) == [], "External Lake dependencies found")
+    public = source_targets(sources)
     return {"file_count": len(files), "total_lines": sum(counts.values()), "per_file_lines": counts,
+            "source_theorems": public, "required_targets": sorted(REQUIRED), "spec_gates": GATES,
             "source_sha256": digests, "forbidden_constructs": 0, "external_packages": []}
 
 
-def check_axioms(lake, env):
+def check_axioms(lake, env, source_names):
     lean = [lake, "env", "lean", "--stdin"]
     output = checked(lean, env, stdin=DISCOVER)
     targets = sorted(set(re.findall(r"^PUBLIC_THEOREM (\S+)$", output, flags=re.MULTILINE)))
     audit_text = (ROOT / PACKAGE / "Audit.lean").read_text(encoding="utf-8")
     explicit = set(PRINT.findall(audit_text))
+    require(REQUIRED <= explicit, f"Missing required comparisons: {sorted(REQUIRED - explicit)}")
+    missing = set(source_names) - set(targets)
+    require(not missing, f"Source theorem(s) missing from Lean environment: {sorted(missing)}")
     require(AUDIT + ".verified_bundle" in explicit and explicit.issubset(targets),
             f"Public theorem discovery disagrees with Audit.lean: {sorted(explicit - set(targets))}")
     query = f"import {PACKAGE}\n" + "".join(f"#print axioms {t}\n" for t in targets)
@@ -106,6 +209,7 @@ def check_axioms(lake, env):
 
 
 def inspect_export(path, targets):
+    require(REQUIRED <= targets, f"Missing required export targets: {sorted(REQUIRED - targets)}")
     names, found, assumptions = {0: ""}, set(), set()
     counts = Counter()
     digest = hashlib.sha256()
@@ -160,8 +264,19 @@ def replay(label, cmd, env):
     return {"exit_code": 0, "seconds": elapsed(started), "output": output.strip()}
 
 
+def write_report(path, report):
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as dest:
+            json.dump(report, dest, indent=2, sort_keys=True)
+            dest.write("\n")
+        Path(dest.name).replace(path)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--static-only", action="store_true",
+                        help="Check source hygiene, declarations and target wiring without invoking Lean or Lake.")
     parser.add_argument("--fresh", action="store_true", help="Also recheck the compiled audit module from scratch.")
     parser.add_argument("--threads", type=int, default=4, help="Rust checker threads.")
     parser.add_argument("--jobs", type=int, default=4, help="Lake build parallel jobs.")
@@ -172,6 +287,21 @@ def main():
     if hasattr(sys, "set_int_max_str_digits"):
         sys.set_int_max_str_digits(0)
     started = time.monotonic()
+    report = source_audit()
+    print(f"Source audit passed for {report['file_count']} files, {report['total_lines']} lines. "
+          f"{report['forbidden_constructs']} forbidden constructs, "
+          f"{len(report['source_theorems'])} named theorems, {len(PAPER)} paper additions, "
+          f"{len(GATES)} spec gates, {len(REQUIRED)} required targets.", flush=True)
+    if args.static_only:
+        require(not args.fresh and not args.archive, "Replay options are incompatible with --static-only")
+        if args.json_out:
+            require(args.json_out.resolve() != (ROOT / "audit_report.json").resolve(),
+                    "A static report cannot replace the kernel report")
+        report.update(mode="static-only", elapsed_seconds=elapsed(started))
+        write_report(args.json_out, report)
+        print("Static checks only. No compilation, axiom inspection, export or kernel replay was run.")
+        return
+    report["mode"] = "kernel-replay"
     env = dict(os.environ)
     elan = Path(env.get("ELAN_HOME") or Path.home() / ".elan")
     env["PATH"] = str(elan / "bin") + os.pathsep + env.get("PATH", "")
@@ -184,12 +314,10 @@ def main():
         require(resolved and Path(resolved).is_file(), "Missing binary " + name)
         bins[name] = resolved
 
-    report = source_audit()
-    print(f"Source audit passed for {report['file_count']} files, {report['total_lines']} lines.", flush=True)
     t = time.monotonic()
     checked([lake, "--wfail", "build", PACKAGE], env)
     report["build"] = {"exit_code": 0, "warnings": 0, "seconds": elapsed(t)}
-    targets, explicit, axioms = check_axioms(lake, env)
+    targets, explicit, axioms = check_axioms(lake, env, report["source_theorems"])
     report.update(axioms=axioms, explicit_audit_targets=explicit, public_theorems=len(targets))
     print(f"Build and theorem axiom checks passed for {len(targets)} public declarations.", flush=True)
     with tempfile.TemporaryDirectory(prefix="stanley-rank5-") as tmp:
@@ -227,12 +355,7 @@ def main():
                     shutil.copyfileobj(src, compressed)
             report["archive_sha256"] = sha256(args.archive)
     report["elapsed_seconds"] = elapsed(started)
-    if args.json_out:
-        args.json_out.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(mode="w", dir=args.json_out.parent, delete=False) as dest:
-            json.dump(report, dest, indent=2, sort_keys=True)
-            dest.write("\n")
-        Path(dest.name).replace(args.json_out)
+    write_report(args.json_out, report)
     print(f"All requested checks passed. Rust checked {count} declarations with zero errors.", flush=True)
 
 

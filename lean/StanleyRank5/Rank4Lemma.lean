@@ -1,4 +1,4 @@
-import StanleyRank5.SpecGate
+import StanleyRank5.Core
 import StanleyRank5.Macaulay
 import StanleyRank5.Colex
 import StanleyRank5.MatroidBasic
@@ -1872,12 +1872,17 @@ theorem count_q_succ_meeting_flat {n : Nat} (M : FinMatroid n) {F : Subset n} (h
 
 /-- Unified flat-partition formulas for `depCount M q` and `depCount M (q + 1)`
     when every subset of `nonloops M` of size `≤ q - 1` is independent (`q ≥ 2`). -/
-theorem flat_defect_sums {n : Nat} (M : FinMatroid n) {q : Nat} (hq : 2 ≤ q)
+theorem flat_defect_partition {n : Nat} (M : FinMatroid n) {q : Nat} (hq : 2 ≤ q)
     (hgirth : ∀ A : Subset n, sub A (nonloops M) → card A ≤ q - 1 → M.isIndep A = true) :
     depCount M q = sumNat ((flatsOfRank M (q - 1)).map (fun F => binom (card F) q)) ∧
     sumNat ((flatsOfRank M (q - 1)).map (fun F =>
         (nonloopCount M - card F) * binom (card F) q + binom (card F) (q + 1))) ≤
-      depCount M (q + 1) := by
+      depCount M (q + 1) ∧
+    (allSubsets n).countP (fun B =>
+      decide (sub B (nonloops M)) && decide (card B = q + 1) &&
+      (flatsOfRank M (q - 1)).any (fun F => decide (q ≤ card (inter B F)))) =
+      sumNat ((flatsOfRank M (q - 1)).map (fun F =>
+        (nonloopCount M - card F) * binom (card F) q + binom (card F) (q + 1))) := by
   have h1 : depCount M q = sumNat ((flatsOfRank M (q - 1)).map (fun F => binom (card F) q)) := by
     unfold depCount
     rw [countP_eq_sumNat_of_partition (allSubsets n) (flatsOfRank M (q - 1)) (flatsOfRank_nodup M (q - 1))
@@ -2006,7 +2011,16 @@ theorem flat_defect_sums {n : Nat} (M : FinMatroid n) {q : Nat} (hq : 2 ≤ q)
             omega
           simp [h1', h2', hdep]; omega
     exact aux (allSubsets n)
-  exact ⟨h1, by omega⟩
+  exact ⟨h1, by omega, h2_eq⟩
+
+theorem flat_defect_sums {n : Nat} (M : FinMatroid n) {q : Nat} (hq : 2 ≤ q)
+    (hgirth : ∀ A : Subset n, sub A (nonloops M) → card A ≤ q - 1 → M.isIndep A = true) :
+    depCount M q = sumNat ((flatsOfRank M (q - 1)).map (fun F => binom (card F) q)) ∧
+    sumNat ((flatsOfRank M (q - 1)).map (fun F =>
+        (nonloopCount M - card F) * binom (card F) q + binom (card F) (q + 1))) ≤
+      depCount M (q + 1) := by
+  have hp := flat_defect_partition M hq hgirth
+  exact ⟨hp.1, hp.2.1⟩
 
 /-- Iterated subadditivity of `phi v q` over a list of flats using `phi_binom_bound` and `phi_subadd`. -/
 theorem phi_sum_flats_le {n : Nat} (v q : Nat) (hv : 1 ≤ v) (hq : 1 ≤ q)
@@ -4757,19 +4771,10 @@ theorem rank4_g4_neg_of_g3_neg {n : Nat} :
       rw [← hcon_eq] at hnest
       omega
 
-/-- **Lemma 6.2 (Rank-Four `O`-Sequence Lemma)**:
-    Every finite matroid `R` of rank 4 with at least 5 parallel classes and `g_3(R) ≥ 0`
-    (whether coloopless or with coloops) has top-clipped `g(R)` an `O`-sequence (`IsMacSeq 4`). -/
-theorem rank4_mac_lemma {n : Nat} (R : FinMatroid n) (hr : R.rank = 4)
-    (hk : 5 ≤ classCount R) (hg3 : 0 ≤ R.gCoeff 3) :
-    IsMacSeq 4 (fun j => (R.gCoeff j).toNat) := by
-  have hm3 := mac_deg3_of_classes_ge R (by omega) (by omega)
-  refine ⟨hm3.2.2.1, fun j hj1 hj4 => ?_⟩
-  by_cases hj3 : j < 3
-  · exact hm3.2.2.2 j hj1 hj3
-  · have hj_eq : j = 3 := by omega
-    subst hj_eq
-    change (R.gCoeff 4).toNat ≤ mac 3 (R.gCoeff 3).toNat
+/-- The quartic step uses only the sign of the cubic coefficient. -/
+theorem rank4_quartic {n : Nat} (R : FinMatroid n) (hr : R.rank = 4)
+    (hg3 : 0 ≤ R.gCoeff 3) :
+    (R.gCoeff 4).toNat ≤ mac 3 (R.gCoeff 3).toNat := by
     by_cases hcol : IsColoopless R
     · by_cases hsi_col : ∀ F ∈ flatsOfRank R 1, R.rk (sdiff fullSet F) = 4
       · -- Case C: si(R) is coloopless
@@ -5382,5 +5387,20 @@ theorem rank4_mac_lemma {n : Nat} (R : FinMatroid n) (hr : R.rank = 4)
       rw [hr] at hle
       have hz : (R.gCoeff 4).toNat = 0 := by omega
       rw [hz]; exact Nat.zero_le _
+
+/-- **Lemma 6.2 (Rank-Four `O`-Sequence Lemma)**:
+    Every finite matroid `R` of rank 4 with at least 5 parallel classes and `g_3(R) ≥ 0`
+    (whether coloopless or with coloops) has top-clipped `g(R)` an `O`-sequence (`IsMacSeq 4`). -/
+theorem rank4_mac_lemma {n : Nat} (R : FinMatroid n) (hr : R.rank = 4)
+    (hk : 5 ≤ classCount R) (hg3 : 0 ≤ R.gCoeff 3) :
+    IsMacSeq 4 (fun j => (R.gCoeff j).toNat) := by
+  have hm3 := mac_deg3_of_classes_ge R (by omega) (by omega)
+  refine ⟨hm3.2.2.1, fun j hj1 hj4 => ?_⟩
+  by_cases hj3 : j < 3
+  · exact hm3.2.2.2 j hj1 hj3
+  · have hj_eq : j = 3 := by omega
+    subst hj_eq
+    change (R.gCoeff 4).toNat ≤ mac 3 (R.gCoeff 3).toNat
+    exact rank4_quartic R hr hg3
 
 end StanleyRank5.Rank4Lemma

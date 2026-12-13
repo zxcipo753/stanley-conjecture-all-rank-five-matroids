@@ -1,8 +1,11 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,tabularx}
-\usepackage{placeins}
-\usepackage[hidelinks,bookmarks=false]{hyperref}
+\usepackage{microtype}
+\clubpenalty=9000
+\widowpenalty=9000
+\displaywidowpenalty=8000
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
 \allowdisplaybreaks[2]
 \raggedbottom
 \setlength{\emergencystretch}{2em}
@@ -18,12 +21,11 @@
 \DeclareMathOperator{\cl}{cl}
 \DeclareMathOperator{\rank}{rk}
 \DeclareMathOperator{\si}{si}
-\DeclareMathOperator{\Aut}{Aut}
+
 \newcommand{\F}{\mathbb{F}}
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\PG}{\mathrm{PG}}
-\newcommand{\E}{\mathbb{E}}
-\newcommand{\Prb}{\mathbb{P}}
+
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
 
 \hypersetup{
@@ -35,78 +37,69 @@
 
 \title{Stanley's Pure \(O\)-Sequence Conjecture\\for All Finite Rank-Five Matroids}
 \author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
-\date{December 11, 2026}
+\date{14 December 2026}
 
 \hyphenation{Antigravity drafting}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-We prove that the \(h\)-vector of the independence complex of every finite rank-five matroid is a pure \(O\)-sequence.
-In rank five a basis admits compatible coparking fibres precisely when it avoids a marked eight-element binary restriction \(R_8\).
-We give a catalogue-free proof of this criterion. If every basis of the simplification meets the obstruction, we show that its cogirth is at least six.
-For a rank-\(r\) matroid of cogirth \(c\ge2\), we prove the sharp inequality \((c-1)h_{r-1}\le r h_r\).
-Together with a circuit decomposition, this bound gives nonnegative first differences for every contraction of the simplification in the obstructed case.
-Shadow estimates and a triangle induction preserving a spanning \(R_8\) give the Macaulay bounds needed to construct nested monomial ideals.
-These ideals realize the \(h\)-vector for arbitrary parallel multiplicities.
-The proof uses three finite enumerations. A Lean~4 proof of the main theorem replaces the two fibre enumerations by a direct construction.
+We prove that the independence complex of every finite rank-five matroid has a pure \(O\)-sequence as its \(h\)-vector. The proof requires no enumeration of matroids or computer certificates.
+At a fixed basis we account for forbidden linear and quadratic monomials by loops and parallel pairs in small contractions. The only obstruction to Oh's fibre construction is a marked eight-element restriction. If every basis meets it, a count of witnesses forces cogirth at least six. We then construct nested order ideals for the contractions, using a triangle deletion that keeps one copy of the obstruction.
+In arbitrary rank we prove \((c-1)h_{j-1}\le jh_j\) for cogirth \(c\ge2\), with equality characterized. We also obtain pure realizations for parallel extensions of simple rank-\(r\) matroids of girth at least \(r-1\) when \(c(c-3)\ge 2r\).
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-Stanley \cite{Stanley} conjectured in 1977 that the \(h\)-vector of a matroid independence complex is the degree sequence of a finite divisor-closed set of monomials whose maximal elements all have the same degree.
-Such a sequence is called a \emph{pure \(O\)-sequence}.
-The conjecture remains open in general. For arbitrary matroids it was known through rank four \cite{DKK,HSZ,KS}.
-Other known cases include cographic matroids \cite{Merino}, lattice-path and cotransversal matroids \cite{Schweig,OhCotrans}, paving matroids \cite{MNRV}, matroids of Cohen--Macaulay type at most five \cite{CKV}, and matroids of corank two or on at most nine elements \cite{DKK}.
-In rank five our earlier results cover all binary matroids \cite[Theorem~1]{WPBinary} and all matroids with no \(F_7^*\) minor \cite[Corollary~3.2]{WPBasis}.
+In 1977 Stanley \cite[p.~59]{Stanley} asked whether the \(h\)-vector of every matroid independence complex counts the monomials of a finite order ideal whose maximal monomials all have the same degree. Such a sequence is called a \emph{pure \(O\)-sequence}. Our main result settles the rank-five case.
 
 \begin{theorem}\label{thm:main}
 For every finite matroid \(M\) of rank five, the \(h\)-vector of its independence complex is a pure \(O\)-sequence.
 \end{theorem}
 
-The theorem allows loops and arbitrary parallel multiplicities and imposes no representability assumption.
-Oh's approach is to seek a system of compatible monomial order ideals, called \emph{fibres}, relative to a chosen basis.
-Such a system gives a pure realization of the \(h\)-vector \cite[Theorem~4.10]{Oh}.
-Pullagurla \cite[Proposition~6]{Pullagurla} identified the unique matroid on at most eight elements having a basis that admits no fibre system.
-It is a series extension of \(F_7^*\). We write \(R_8\) for this matroid and distinguish the basis displayed in Section~\ref{sec:r8}.
-Our earlier fixed-basis criterion \cite[Theorem~3.1]{WPBasis} says that a basis of a rank-five matroid admits fibres exactly when it avoids that marked restriction.
+The theorem allows loops, coloops and parallel classes of arbitrary sizes. It imposes no representability hypothesis.
 
-A change of basis can remove the obstruction even in \(R_8\) itself.
-In \(\PG(4,2^k)\) for \(k\ge1\), however, every basis extends to a marked \(R_8\) in a copy of the geometry over the prime field.
+The low-rank results of De~Loera, Kemper and Klee \cite{DKK}, H\`a, Stokes and Zanello \cite{HSZ}, and Klee and Samper \cite{KS} reach rank four. Other results cover corank two and ground sets of size at most nine \cite{DKK}, paving matroids \cite{MNRV}, truncations and matroids of Cohen--Macaulay type at most five \cite[Theorems~1.10 and~3.3]{CKV}. In rank five our earlier work treats all binary matroids \cite[Theorem~1]{WPBinary} and all matroids without an \(F_7^*\) minor \cite[Corollary~3.2]{WPBasis}.
 
-\subsection*{Outline of the proof}
+\subsection*{When changing the basis does not help}
 
-Let \(P=\si(M)\). A marked \(R_8\) projects from \(M\) to \(P\) and lifts at any prescribed representatives of its basis, since \(R_8\) is simple.
-The structural argument needs an obstruction at \emph{every} basis of \(P\). The later deletion induction needs only a \emph{single} spanning copy, even if the deletion has an avoiding basis.
+Oh \cite[Theorem~4.10]{Oh} associates to a basis a family of smaller problems. Each asks for a pure order ideal, called a \emph{fibre}, for a particular minor. The difficulty is that division can carry a monomial from one part of the construction into another. The fibres on overlapping sets of coordinates must agree on which divisions are allowed.
 
-\emph{An avoiding basis.}
-Section~\ref{sec:prelim} gives a self-contained proof of Oh's fibre-system theorem in arbitrary rank.
-Inclusion--exclusion on series classes gives the degree polynomial, and a decomposition into boxes shows that each monomial extends to the required degree.
-Section~\ref{sec:case1} rederives the fixed-basis criterion. The triple enumeration starts from simple rank-three geometries.
-For quadruples with short supports, the earlier proof \cite{WPBasis} used the Mayhew--Royle catalogue \cite{MR}.
-Here a short support determines a hyperplane on six or seven elements in the rank-four dual.
-We generate that hyperplane from rank-three geometries and add the remaining points by modular cuts.
-A single ordering of the nonbasis elements makes the fibre choices agree on common faces.
+Pullagurla \cite[Proposition~6]{Pullagurla} identified the unique matroid on at most eight elements having a basis for which no system of fibres exists. It is a series extension of \(F_7^*\), denoted here by \(R_8\) and marked with the basis in Section~\ref{sec:r8}. By the fixed-basis criterion of Wu and Peng \cite[Theorem~3.1]{WPBasis}, this marked restriction is the only obstruction in rank five, on any number of elements. A change of basis works for \(R_8\) itself. It can fail everywhere, as in \(\PG(4,2^k)\) for every \(k\ge1\). The binary classification in \cite{WPBinary} does not control such matroids for \(k>1\).
 
-\emph{An obstruction at every basis.}
-Section~\ref{sec:cogirth} shows that in this case \(P\) is \(3\)-connected and its cogirth \(c^*(P)\), the minimum size of a cocircuit, is at least six.
-For a hyperplane with five outside points, the marked restrictions would impose incompatible conditions on a family of set partitions.
-A finite enumeration excludes that family.
+We give a direct proof of the fixed-basis criterion. A missing linear monomial costs a loop in the corresponding minor. In degree two, once the variables are allowed, each forbidden quadratic costs a parallel pair, with one small case handled separately. These counts leave a single possible conflict between triples on a four-element set. An ordering by fundamental circuit size resolves it. This avoids the catalogue of nine-element matroids \cite{MR} used in \cite{WPBasis}.
 
-We now use the parallel-extension lemma from our work on binary matroids \cite[Lemma~1]{WPBinary}.
-For each independent set \(I\) in \(P\), take the first differences of the \(h\)-vector of \(P/I\).
-The lemma asks for these differences to be \(O\)-sequences whose compressed ideals nest when \(I\) grows.
-Contraction preserves the lower bound on cogirth. The activity bound of Section~\ref{sec:harris} and a decomposition over circuits give the required signs and the comparisons between contractions.
+Suppose now that every basis of the simplification \(P=\si(M)\) extends to a marked \(R_8\). For each hyperplane we count how many of these witnesses can be supplied by triples of points outside it. Five outside points would have to supply at least \(25\) witnesses and can supply at most \(24\). Thus the cogirth \(c^*(P)\), the minimum size of a cocircuit, is at least six.
 
-It remains to prove Macaulay growth. In coloopless ranks three and five, Swartz's \(g\)-element theorem \cite{Swartz2003} gives the cubic and quartic bounds, respectively \cite[Theorem~6.1]{Swartz2004}.
-For the quartic bound in rank four we count the shadows contributed by lines and then add parallel elements (Section~\ref{sec:rank4}).
-For the quintic bound in rank five, triangles in the same plane can have overlapping shadows. We remove a point of a triangle and keep a fixed spanning \(R_8\) in the deletion. It controls the signs needed to combine the deletion and contraction terms, even when the ambient matroid is nonrepresentable (Section~\ref{sec:quintic}).
-Section~\ref{sec:lift} assembles the resulting ideals for all parallel multiplicities.
-Section~\ref{sec:verify} explains the finite enumerations and how the formal proof treats the same obstructions.
+\subsection*{From first differences to pure ideals}
 
-\section{Matroid \(h\)-vectors, Macaulay bounds, and Oh fibre systems}\label{sec:prelim}
+The second construction starts with the first differences \(g_j=h_j-h_{j-1}\), with \(h_{-1}=0\). If they count an order ideal through rank \(r\), adjoining one variable and extending each monomial by powers of that variable up to degree \(r\) gives a pure realization of \(h\) \cite[Corollary~3.2]{BMMNZ}. To handle parallel classes, we need such ideals for all contractions, nested under further contraction \cite[Lemma~1]{WPBinary}.
 
-Let \(M\) be a finite matroid of rank \(r\) on \(E\), with rank function \(\rank_M\), closure \(\cl_M\), and \(f_i(M)\) independent sets of size \(i\), including \(f_0(M)=1\). Loops do not affect these counts; parallel elements are counted with their multiplicities. The \(h\)-polynomial is
+A swap in an ordering of the ground set bounds the top two coefficients. A decomposition over circuits then gives, for any rank \(r\) and cogirth \(c\ge2\),
+\[
+ (c-1)h_{j-1}\le jh_j\qquad(1\le j\le r).
+\]
+At cogirth six this supplies all signs and comparisons required in rank five. It remains to prove Macaulay growth. We count the first two layers affected by circuits of minimum size. In rank five this reaches degree five unless there is a triangle. In that case we split off a triangle point outside a fixed spanning \(R_8\). The deletion may have an avoiding basis and smaller cogirth. The one surviving copy of \(R_8\) still controls the signs needed for the induction.
+
+The count applies in any rank, beyond paving matroids, whose circuits have size at least the rank \cite{MNRV}.
+
+\begin{theorem}\label{thm:long}
+Let \(P\) be a finite simple matroid of rank \(r\ge3\) in which every circuit has size at least \(r-1\). Put \(c=c^*(P)\) and \(m=|E(P)|-r\). If
+\[
+ c\ge5\quad\text{and}\quad (c-4)m+c\ge 2r,
+\]
+then every parallel extension of \(P\), including \(P\) itself and allowing added loops, has a pure \(O\)-sequence as its \(h\)-vector. The same conclusion holds if \(c(c-3)\ge2r\).
+
+Under either condition the first differences through the rank of every contraction of the extension form an \(O\)-sequence. If \(c(c-3)\ge2r\), these entries are all positive.
+\end{theorem}
+
+In rank six, girth and cogirth at least five suffice (Corollary~\ref{cor:six}). Section~\ref{sec:lift} gives an example beyond paving matroids and truncations, and shows that a cogirth bound uniform in the corank needs order at least \(\sqrt r\) to guarantee \(g_r\ge0\).
+
+We include the fibre and parallel-extension arguments so that neither theorem depends on a preprint or a computer calculation.
+
+\section{Matroid \texorpdfstring{\(h\)}{h}-vectors and Oh fibre systems}\label{sec:prelim}
+
+We use standard matroid terminology \cite{Oxley}. Let \(M\) be a finite matroid of rank \(r\) on \(E\), with rank function \(\rank_M\), closure \(\cl_M\), and \(f_i(M)\) independent sets of size \(i\), including \(f_0(M)=1\). Loops do not affect these counts; parallel elements are counted with their multiplicities. The \(h\)-polynomial is
 \begin{equation}\label{eq:hpoly}
  H_M(t)=\sum_{i=0}^{r}f_i(M)t^i(1-t)^{r-i}
        =\sum_{j=0}^{r}h_j(M)t^j.
@@ -314,7 +307,7 @@ The dual is the Fano plane, so \(R_8/e_0\cong F_7^*\); equivalently, \(R_8^*\) i
 
 For an arbitrary rank-five matroid with basis \(B\), a \emph{marked \(R_8\) restriction} is a restriction to \(B\cup S\), \(|S|=3\), isomorphic to the displayed matroid by a bijection preserving the distinguished basis as a set. In a nonbinary matroid the three fundamental supports alone need not determine this restriction.
 
-The following is the fixed-basis criterion of Wu and Peng \cite[Theorem~3.1]{WPBasis}. We prove it here by generating the short-support cases directly from their dual hyperplanes.
+The following is the fixed-basis criterion of Wu and Peng \cite[Theorem~3.1]{WPBasis}. We prove it here using only the circuits on a stratum and its proper faces.
 
 \begin{theorem}\label{thm:rank5-char}
 Let \(M\) be any finite matroid of rank five and let \(B\) be a basis of \(M\). Then \(B\) carries an Oh fibre system if and only if no three nonbasis elements \(S\subseteq E\setminus B\) form a marked restriction \((M\mid(B\cup S),B)\cong R_8\).
@@ -335,96 +328,123 @@ Of the \(\binom62\) pairs among the six other points, three sum to \(d\). Each r
 The preimages of the three Fano lines through \(d\) are the four-element hyperplanes of \(R_8^*\). Their complements are the three \(4\)-circuits of \(R_8\), so \(f_4=\binom84-3\). Since \(R_8\) is triangle-free and \(f_5=40\), \eqref{eq:hpoly} gives \(h(R_8)=(1,3,6,10,12,8)\).
 In particular \(g_5(R_8)=-4\). A spanning copy alone therefore gives no top-difference sign.
 
-\subsection{A simultaneous rule and the triple census}
+\subsection{The common order and the linear layer}\label{sec:linear}
 
-Order \(E\setminus B\) by nondecreasing \(|P_i|\), breaking ties once and for all. Use the induced order on each stratum. In increasing order of stratum size, give no fibre to a live stratum and give \(\{\mathbf0\}\) to a rank-zero dead stratum. At a positive-rank dead \(S\), list the degree-\(d_S\) tuples in descending lexicographic order and discard those failing a proper-face test. Take the lexicographically first \(h_{d_S}(K_S)\)-subset of the surviving list whose divisor closure has layer vector \(h(K_S)\). By Lemma~\ref{lem:strata-basic}(3) it suffices to test peaks. The rule looks only at \(M\mid(B\cup S)\) and the order on \(S\); thus its choices agree wherever two larger restrictions share a face.
+Order \(E\setminus B\) by nondecreasing \(|P_i|\), breaking ties once. Use the induced order on every stratum. We assign each fibre just once, in order of increasing stratum size. Call a monomial on \(S\) \emph{allowed} if adding its exponent vector to \(b_S\) passes every proper-face test. Write \(X_i\) for the variable at \(i\). Allowed monomials are closed under division.
 
-Singletons are live. For a dead pair \(S=\{i,j\}\), Proposition~\ref{prop:corank2} supplies a pure realization, and no candidate peak can fire a singleton, since
+At a dead stratum list the allowed degree-\(d_S\) monomials in descending lexicographic order of exponent vectors. Take the first \(h_{d_S}(K_S)\)-subset in the induced list order whose divisor closure has layer vector \(h(K_S)\). We will show that this rule succeeds at every stratum in the absence of a marked \(R_8\). The order matters only for a few small choices.
+
+Use Lemma~\ref{lem:strata-basic} for rank zero. For a dead pair \(i<j\) we have
 \[
- d_S=|P_i\cap P_j|-2<|P_i\cap P_j|=g_{\{i\},S}(i)
+ d_{\{i,j\}}=|P_i\cap P_j|-2,
+ \qquad g_{\{i\},\{i,j\}}(i)=g_{\{j\},\{i,j\}}(j)=|P_i\cap P_j|.
 \]
-and likewise for \(j\). Thus the rule succeeds on pairs (compare \cite{DKK} and \cite[Theorems~6.7--6.8]{Oh}). A dead five-element stratum has \(d_S=0\); six or more elements cannot be dead. Only positive-rank dead triples and quadruples remain.
+No peak fires a singleton. Proposition~\ref{prop:corank2} guarantees a choice. The first feasible family contains \(X_i\) in positive degree, contains \(X_iX_j\) if both variables occur and the degree is at least two, and contains \(X_i^2\) in degree three. Indeed, a one-variable ideal is oriented towards \(i\). If both variables occur but no mixed product occurs, the peaks are the two pure powers of degree \(d\). For \(d\ge2\) replacing \(X_j^d\) by \(X_i^{d-1}X_j\) gives an earlier family with two monomials in each positive degree as before. Finally, if the divisor closure of a cubic family misses \(X_i^2\), interchanging the variables gives an earlier family.
 
-For a triple \(S\), the dual \(D=(M\mid(B\cup S))^*\) has rank three on eight elements with basis \(S\). Its simplification is a simple rank-three geometry on \(3\le n\le8\) points. For \(n>3\) one can delete a point outside a basis without lowering rank. Conversely, inserting a point extends a collection of pairwise disjoint old lines, including possible two-point lines, and completes the remaining pairs with ordinary lines. This gives an induction in which isomorphism is tested by preservation of dependent triples. This construction gives \(1,2,4,9,23,68\) geometries on \(3,4,5,6,7,8\) points. Assigning loop counts and positive class weights with total size eight, and marking an independent triple of classes for \(S\), gives the frames in Table~\ref{tab:triples}.
+For a dead stratum \(S\), put
+\[
+ L_S=(P(S)\setminus U_S)\cap\cl_M(U_S),\qquad \lambda_S=|L_S|.
+\]
+These are the loops of \(K_S\). Since \(K_S\) has corank \(|S|\),
+\begin{equation}\label{eq:lin}
+ h_1(K_S)=|S|-\lambda_S
+\end{equation}
+with the left side zero in rank zero. For \(b\in L_S\) let \(D_b\) consist of the indices of the blocks \(W_i(S)\) met by the unique circuit in \(U_S\cup\{b\}\). Thus \(D_b\) is the smallest set of blocks spanning \(b\).
 
-\begin{table}[!htbp]
-\centering
-\caption{Marked rank-three dual frames for the triple enumeration.}
-\label{tab:triples}
-\begin{tabular}{@{}lr@{}}
-\toprule
-Triple stratum outcome & Marked frames\\
-\midrule
-Live & \(3{,}410\)\\
-Dead, rank \(0\) & \(1{,}220\)\\
-Dead, rank \(1\), feasible & \(4{,}072\)\\
-Dead, rank \(2\), feasible & \(6{,}584\)\\
-Dead, rank \(2\), impossible & \(28\)\\
-\midrule
-Total & \(15{,}314\)\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The \(28\) impossible frames represent one marked isomorphism class, that of \(R_8\). Running through all tie orders consistent with nondecreasing \(|P_i|\) on the positive-rank dead frames gives \(1{,}772\) distinct ordered numerical records. The rule succeeds on \(1{,}771\), failing only on the record of \(R_8\).
-
-\FloatBarrier
-\subsection{Quadruples with long or short supports}
-
-Let \(S\) be a dead quadruple of positive minor rank. Necessarily \(d_S=1\), \(U_S=S\) is independent, all five basis elements are shared, and \(b_S=(1,1,1,1)\). Put \(L=B\cap\cl_M(S)\) and \(\lambda=|L|\). The rank-one minor \(K_S\) has \(\lambda\) loops, so we need \(h_1(K_S)=4-\lambda\) linear monomials. For \(b\in L\), let \(D_b\) be the support on \(S\) of the unique circuit in \(S\cup\{b\}\). A long support can belong to at most one proper triple; this allows us to charge forbidden linear monomials to distinct sets of loops.
-
-\begin{lemma}[Long-support quadruples]\label{lem:quad-long}
-If \(|D_b|\ge3\) for every \(b\in L\), then any compatible fibre assignment on proper substrata of \(S\) extends across \(S\).
+\begin{lemma}\label{lem:lin}
+Let \(S\) be a dead triple or quadruple of positive minor rank. For any compatible assignment on its proper faces, at most \(\lambda_S\) variables are forbidden, with the following possible exception. If more are forbidden, then \(|S|=4\), \(\lambda_S=3\), and three triples in \(S\) have the following form.
+\begin{itemize}
+\item They consist of a common index \(a\) and each pair from the other three indices. Each has baseline all ones, minor rank two and two loops.
+\item Each omits \(X_a\) and one other variable from its fibre. These three other omissions are distinct.
+\end{itemize}
 \end{lemma}
 
 \begin{proof}
-Suppose \(b_S+e_i\), for the unit vector \(e_i\), fires a proper nonempty \(T\). If \(i\notin T\), then \(b_T=b_S|_T\), so the private blocks agree on \(T\), \(U_T\subseteq U_S\) is independent, and the residual is \(\mathbf0\in F_T\). Such a face cannot forbid \(e_i\). For \(i\in T\) the gap has weight at most one.
+Write \(L=L_S\). We record groups of forbidden indices \(C\) together with equally large sets \(D\subseteq L\) of loops responsible for them. A proper face \(T\) with zero gap has \(U_T=\bigsqcup_{i\in T} W_i(S)\), so is dead. Its missing variables give \(C\), and we take
+\[
+ D=L_T=\{b\in L:D_b\subseteq T\}.
+\]
+Indeed, any basis point outside \(U_T\) spanned by \(U_T\) lies in \(P(T)\), since \(P(T)\) spans \(U_T\) and \(B\) is independent. It cannot lie in \(U_S\setminus U_T\), by independence of \(U_S\). Now use \eqref{eq:lin}.
 
-If \(g_{T,S}=\mathbf0\), then \(U_T=T\) is independent. Every \(b\in B\cap\cl_M(T)\) belongs to \(P(T)\), since \(P(T)\) spans \(T\) and \(B\) is independent. These \(b\)'s are precisely the loops of \(K_T\), and each has \(D_b\subseteq T\). The rank and corank formulas therefore give \(h_1(K_T)=|T|-|B\cap\cl_M(T)|\), counting the degree-one layer as empty if \(d_T=0\). Hence \(F_T\) omits exactly \(|B\cap\cl_M(T)|\) coordinates.
+The only other possible failure for \(X_i\) is a face \(T\ni i\) with gap the unit vector at \(i\). The residual is zero, so failure means that \(T\) is live. Its private union is the union of the blocks indexed by \(T\) together with one new private basis point \(b\), owned by \(i\). Hence \(b\in L\), \(D_b\subseteq T\), and we record \((C,D)=(\{i\},\{b\})\). These two rules account for all failures.
 
-If the gap has weight one, it is supported at \(i\). There is one private basis element \(b\) on \(T\), owned by \(i\), and the residual is zero. Failure requires \(T\) to be live, that is, \(T\cup\{b\}\) dependent. Then \(b\in L\) and \(D_b\subseteq T\); this face forbids only \(i\).
+For two records we claim
+\begin{equation}\label{eq:collision}
+ |D\cap D'|\le |C\cap C'|.
+\end{equation}
+For nested zero-gap faces \(T\subseteq T'\), compatibility forces every variable missing on \(T\) to be missing on \(T'\) as well, and \(L_T\subseteq L_{T'}\). Otherwise there is at most one common loop. Indeed, two incomparable zero-gap faces meet in at most two indices. A single block spans at most one loop, since it contains only one nonbasis element. A two-index intersection requires two triples in a quadruple with \(U_S=S\). If the two common indices span two basis points, their supports lie in those two points. Every basis point used on either triple is shared, so the third support adds nothing. This contradicts independence of the triple.
 
-Under the support hypothesis, a proper face containing \(D_b\) must be the triple \(T=D_b\). Distinct offending faces thus charge disjoint subsets of \(L\). A face charged with \(k=|\{b\in L:D_b=T\}|\ge1\) forbids at most \(k\) coordinates in the first case and at most one in the second. At most \(\lambda\) coordinates are lost, leaving the required \(4-\lambda\).
+Consider a common loop \(b\). If \(D_b=\{i\}\), the circuit in \(W_i(S)\cup\{b\}\) is \(C_i=W_i(S)\cup\{b\}\), since \(B\) is independent. Thus the singleton test excludes \(i\) on every zero-gap face containing this block, and only \(i\) can own \(b\) on a face containing it. If \(D_b\) is itself a maximal proper face, only that face can record \(b\).
+
+The remaining possibility is a quadruple with \(D_b=\{i,j\}\). Here \(U_S=S\) since \(d_S>0\). The triangle \(\{i,j,b\}\) gives
+\[
+ P_i\mathbin{\triangle} P_j\subseteq\{b\}
+\]
+by testing membership in \(\cl_M(B\setminus\{x\})\) for \(x\ne b\). Also \(b\in P_i\cup P_j\), since this union spans \(i,j\), hence \(b\), and \(B\) is independent. If the supports differ, \(b\) is private on the pair, making the pair live. Its owner is excluded on every zero-gap face containing the pair by the unit-gap test there, and only that owner can record \(b\) as a new private point. If the supports agree, both contain \(b\). Neither face can then record \(b\) as private, so both have zero gap. The pair also has zero gap and omits at least one variable by \eqref{eq:lin}, since \(b\) is a loop there. This omission propagates to both faces by compatibility. This proves \eqref{eq:collision}.
+
+Positive rank and colooplessness give \(|L|\le |S|-1\le3\). If some record uses all of \(L\), its \(C\) contains every other group by \eqref{eq:collision}. Equal loop sets give equal groups, and a singleton label already in a larger set adds no index. Thus a union larger than \(|L|\) requires all three two-element subsets of a three-element \(L\). The three corresponding pairs of indices intersect pairwise and cover four indices. They form a star with center \(a\).
+
+These three groups come from zero-gap faces \(T_1,T_2,T_3\). For each pair of faces their common loop is absent from the third, so its block support meets their intersection outside the third face. The three indices so obtained are distinct, since each is missing from a different face, and none is \(a\), which lies in all three. Thus each face contains \(a\) and two distinct further indices. The faces are precisely the stated triples. Any two indices of a zero-gap triple here already use its entire basis support, since each basis point in that support occurs at least twice. The three supports therefore coincide, and their union is \(P(S)=B\). Each minor has rank \(5-3=2\).
 \end{proof}
 
-A short support instead specifies a large hyperplane in the dual. Generating this hyperplane first leaves at most three outside points to place. In the next proposition \(H^*\) also denotes the restriction to its ground set, and \(\oplus\{u\}\) denotes adjoining a coloop.
+\subsection{The quadratic layer}\label{sec:quadratic}
 
-\begin{proposition}[Catalogue-free dual characterization of short-support quadruples]\label{prop:quad-dual}
-Let \(N\) be a nine-element rank-five matroid with basis \(B\), independent complement \(S=E\setminus B\), every \(b\in B\) shared by at least two fundamental circuits of \(S\), and some \(b^*\in B\) forming a circuit \(C=D_{b^*}\cup\{b^*\}\) with \(D_{b^*}\subseteq S\) of size \(1\) or \(2\). Then \(N^*\) is a loopless rank-four matroid on nine elements with basis \(S\) and hyperplane \(H^*=E\setminus C\) of size \(7\) or \(6\), obtained as follows:
-\begin{enumerate}
-\item If \(|D_{b^*}|=1\), write \(C=\{u,w\}\) with \(u\in S\), \(w=b^*\). Then \(H^*\) is a loopless rank-three matroid on \(7\) elements, \(N^*\mid(H^*\cup\{u\})=H^*\oplus\{u\}\), and \(N^*=(H^*\oplus\{u\})+_{\mathcal M}w\) for a nonempty modular cut \(\mathcal M\) of \(H^*\oplus\{u\}\) containing neither \(\varnothing\) nor \(H^*\).
-\item If \(|D_{b^*}|=2\), write \(C=\{u,v,w\}\) with \(\{u,v\}=D_{b^*}\subset S\), \(w=b^*\). Then \(H^*\) is a loopless rank-three matroid on \(6\) elements,
-\(N^*\mid(H^*\cup\{u,v\})=(H^*\oplus\{u\})+_{\mathcal M_1}v\)
-for a nonempty modular cut \(\mathcal M_1\) containing none of \(\varnothing\), \(\{u\}\), or \(H^*\), and \(N^*=N_8+_{\mathcal M_2}w\) for a nonempty modular cut \(\mathcal M_2\) of \(N_8=N^*\mid(H^*\cup\{u,v\})\) containing neither \(\varnothing\) nor \(H^*\).
-\end{enumerate}
-\end{proposition}
+For a dead triple \(S\) with \(d_S=1\), take the first \(3-\lambda_S\) allowed variables and their divisors, using Lemma~\ref{lem:lin}. The only other positive rank for a triple is two. In that case \(U_S=S\), all five basis points are shared, and the omissions
+\[
+ A_i=B\setminus P_i,\qquad a_i=|A_i|\quad(i\in S)
+\]
+satisfy \(A_i\cap A_j=\varnothing\) for \(i\ne j\). For \(i<j\) we have \(a_i\ge a_j\). The gap at the pair, in this order, is \((a_j,a_i)\), and a dead pair has minor rank \(3-a_i-a_j\). The singleton gap at \(i\) is \(5-a_i\).
+
+We first note a choice that will matter for quadruples. The square of the first variable \(X_i\) with \(|P_i|\ge3\) is always allowed. Such an index exists because \(\sum a_i\le5\). An earlier partner has at least three omissions, so that pair cannot fire. A later partner can fire with \(X_i^2\) only when both supports are full, in which case the pair is dead of minor rank three and contains the square by our convention. A face avoiding \(i\) can only fire with zero gap and zero residual.
+
+Write \(\lambda=\lambda_S\). The rank-two matroid \(K_S\) has \(5-\lambda\) nonloops. If \(u\) counts unordered parallel pairs of nonloops, then
+\begin{equation}\label{eq:quadcount}
+ h_1(K_S)=3-\lambda,\qquad
+ h_2(K_S)=\binom{4-\lambda}{2}-u .
+\end{equation}
+When \(\lambda=2\), colooplessness forces the three nonloops to be independent in pairs. The only possible shape is a single square with its divisors. The rule chooses the square just specified, since every earlier square fires a singleton. For smaller \(\lambda\) we count forbidden quadratics.
+
+\begin{lemma}\label{lem:charge}
+If \(\lambda\le1\), the forbidden quadratics on allowed variables inject into the parallel pairs of nonloops of \(K_S\). In particular, a forbidden product \(X_iX_j\), \(i\ne j\), on allowed variables requires \(a_i=a_j=1\) and is assigned \(A_i\cup A_j\).
+\end{lemma}
 
 \begin{proof}
-The independence of \(B,S\) excludes loops in \(N\), and the fundamental circuits exclude coloops. Thus \(N^*\) is loopless and coloopless of rank four with basis \(S\). The circuit \(C\) is a dual cocircuit, so its complement \(H^*\) is a rank-three flat of size \(9-|C|\). Since \(u\notin H^*\), adjoining \(u\) increases the rank of every subset of \(H^*\) by one.
+For each such failure we exhibit a pair \(W\subset B\) and a face \(T\subsetneq S\) such that \(T\cup W\) is a circuit. In \(K_S\) each point of \(W\) then spans the other. Since \(\lambda\le1\), they cannot both be loops, so they are nonloops and parallel. Thus \(S\cup W\) has rank four and size five. Its unique circuit recovers \(T\) from \(W\).
 
-For each subsequent point \(x\), the flats of the preceding matroid that span \(x\) form its modular cut: an upward closed family closed under intersections of modular pairs. This family determines the extension, since adjoining \(x\) to \(X\) increases rank exactly when \(\cl(X)\) is not in the cut \cite[Theorem~7.2.3]{Oxley}. The cut contains the full preceding ground set because the extension preserves rank; in particular the empty cut is not admissible. Excluding \(\varnothing\) rules out a loop, and excluding \(H^*\) keeps \(x\) outside that hyperplane. In the second case \(\{u\}\) is a flat before \(v\) is added; excluding it makes \(u,v\) independent, as required for the basis \(S\).
+A singleton can forbid a square on an allowed variable only if \(|P_i|=2\). Take \(T=\{i\}\), \(W=P_i\). For a mixed product, every face missing one of its variables sees the restriction of an allowed divisor. On the pair \(T=\{i,j\}\), \(i<j\), the product \(X_iX_j\) can fail only when both omissions have size at most one. With sizes \((0,0)\) the pair contains the product by our convention. With \((1,0)\) it is dead since \(X_j\) is allowed, and the residual \(X_i\) belongs to the fibre. With \((1,1)\) the residual is zero, so failure means \(T\cup A_i\cup A_j\) is dependent.
+
+The square \(X_i^2\) cannot fail on this pair, by the full-support argument above. For \(X_j^2\) the pair can fire only when \(a_j=0\) and \(a_i\le2\).
+\begin{itemize}
+\item If \(a_i=2\), failure means that \(T\cup A_i\) is dependent. Take \(W=A_i\).
+\item If \(a_i=1\), the pair is dead since \(X_j\) is allowed. Failure means that the pair fibre omits \(X_j\). By \eqref{eq:lin} there is a loop \(b\in L_T\). Take \(W=A_i\cup\{b\}\). Then \(T\cup W\) is dependent.
+\item If \(a_i=0\), both variables belong to the pair fibre, so \(K_T\) has no loops. Absence of the square forces \(h_2(K_T)<3\). Thus two of its five elements are parallel, by counting independent pairs in rank three. Take these as \(W\).
+\end{itemize}
+
+In each pair case the dependent set \(T\cup W\) is a circuit. Both fundamental supports have size at least three, so a proper circuit would have to be \(\{i,j,b\}\) for \(b\in W\). This would force \(P_i\mathbin{\triangle}P_j\subseteq\{b\}\). This rules out differences of size two. For a difference of size one, \(b\) would be the private point of the dead pair, contradicting its independence together with \(i,j\). For equal supports it would give a loop of \(K_T\). Each face on the list accounts for at most one failure, since the gap patterns for a mixed product and a square are disjoint. This proves injectivity.
 \end{proof}
 
-Parallel-class weightings of the simple rank-three geometries on \(3\) through \(7\) points give, up to isomorphism, \(70\) loopless rank-three matroids of size \(7\) and \(25\) of size \(6\). Check~2 records \(2{,}702\) intermediate cut extensions in the first case. In the second case, enumeration of \(\mathcal M_1\) modulo \(\Aut(H^*)\) gives \(183\) nonisomorphic pairs \((N_8,H^*)\). The subsequent cut enumeration records \(73{,}263\) intermediate extensions, retaining candidates for bases \(S\) with \(S\cap C=D_{b^*}\) and the elements of \(B\setminus\{w\}\) already shared. The counts \(2{,}702\) and \(73{,}263\) count retained intermediate labelled cut extensions, not isomorphism classes of nine-element matroids.
+\begin{proof}[Completion of the triple construction]
+If \(\lambda=1\), at least two variables are allowed. If \(h_2\ge2\), any two allowed variables have at least \(3-u=h_2\) available quadratics between them, including squares. Any two distinct quadratics on that pair cover both variables. If \(h_2=1\), we need a mixed product. When all variables are allowed, at most \(u=2\) products fail. Otherwise suppose the only two allowed variables \(X_i,X_j\) have forbidden product. Their omissions are singletons and their union is a pair of nonloops in \(K_S\). The remaining \(k\) has \(a_k\le3\), so \(X_k\) cannot fail a singleton test. A pair with, say, \(i\) can exclude \(X_k\) only if \(a_k=0\) and the pair is live. But then the point of \(A_i\) is spanned by \(\{i,k\}\), a contradiction.
 
-Finally, use
-\[
- \rank_N(X)=|X|-4+\rank_{N^*}(E\setminus X)
-\]
-to extract primal stratum data, and run through all admissible tie orders. Check~2 gives \(141{,}459\) distinct ordered records. The lexicographic rule succeeds on \(141{,}409\); all \(50\) failures contain an \(R_8\) triple. There are no new failures. With Lemma~\ref{lem:quad-long} and the triple census, this proves sufficiency in Theorem~\ref{thm:rank5-char}.
+If \(\lambda=0\), all variables are allowed. Each parallel class has size at most three by colooplessness, so \(u\le4\), with equality only for class sizes \(3,2\). There are at least \(6-u=h_2\) allowed quadratics. Each variable is covered by one of them: if an incident mixed product fails, its omission size is one, so its square passes by the preceding tests. Hence if \(h_2\ge3\) we can cover all variables and fill to \(h_2\). If \(h_2=2\), two distinct mixed products suffice. With exactly one available product, the square on the remaining variable is allowed.
 
-\begin{remark}
-Pullagurla's result \cite[Proposition~6]{Pullagurla} identifies the obstructing matroid among those on at most eight elements.
-The additional issue on a larger ground set is simultaneous compatibility, since distinct quadruples can share a triple.
-Using the induced order on every face makes the fibre chosen on that triple the same in both quadruples.
-\end{remark}
+It remains to identify the case \(u=4\) in which all three mixed products fail. Write \(A_i=\{b_i\}\). The three \(b_i\) form a parallel class in \(K_S\) by Lemma~\ref{lem:charge}, and the other two basis points form the other class. In the dual of \(M\mid(B\cup S)\), restriction to \(B\) gives \(K_S^*\), so the three \(b_i\) form a triangle and the two remaining points are parallel copies of a point \(h\). Relative to the dual basis \(S\), the support of \(b_i\) is \(S\setminus\{i\}\) and that of \(h\) is \(S\), by basis exchange. Finally the complement of each circuit \(\{i,j,b_i,b_j\}\) is a dual line through \(k,b_k,h\), where \(S=\{i,j,k\}\). The supports distinguish the seven points after simplification. These seven triples (the three sides, the triangle of the \(b_i\), and the three lines through \(h\)) cover all point pairs once. They give exactly the Fano plane with \(h\) doubled before simplification, in the required marking.
+\end{proof}
+
+\subsection{Compatibility on quadruples}
+
+\begin{proof}[Proof of sufficiency in Theorem~\ref{thm:rank5-char}]
+A positive-rank dead quadruple \(S\) has \(d_S=1\). In the exceptional configuration of Lemma~\ref{lem:lin}, each triple uses just one variable. Each chooses the first of its indices with support size at least three, by the rule for two loops. The first such index of \(S\) belongs to at least two of the triples and is chosen by both. This is impossible: the center is never chosen, and each of the other indices is chosen exactly once. We can therefore take the first \(4-\lambda_S\) allowed variables and their divisors.
+
+A dead five-element stratum has rank zero, and no larger stratum can be dead. All choices above use only the induced order and the already fixed fibres of proper faces. In particular, nothing is chosen anew when a triple occurs in another quadruple. This completes the construction.
+\end{proof}
 
 \section{Cogirth when every basis meets the obstruction}\label{sec:cogirth}
 
 Let \(\mathcal S_5\) denote the class of finite \emph{simple} rank-five matroids \(P\) such that every basis \(B\) extends to a marked restriction \((P\mid(B\cup S),B)\cong R_8\). Simplicity matters for the connectivity conclusion: loops and parallel copies preserve saturation but not \(3\)-connectivity. The class is infinite. For \(k\ge1\), a projective transformation takes any basis of \(\PG(4,2^k)\) to the coordinate basis, where the binary columns of Section~\ref{sec:r8} exhibit \(R_8\).
 
 \begin{theorem}[Cogirth and structure of \(\mathcal S_5\)]\label{thm:cogirth}
-Every \(P\in\mathcal S_5\) is \(3\)-connected, satisfies \(c^*(P)\ge6\) and \(|E(P)|\ge\max(12,c^*(P)+6)\), and has at least \(7\) distinct simple parallel classes in \(P/e\) for every \(e\in E(P)\).
+Every \(P\in\mathcal S_5\) is \(3\)-connected, satisfies \(c^*(P)\ge6\) and \(|E(P)|\ge\max(12,c^*(P)+6)\), and has at least seven nonloop parallel classes in \(P/e\) for every \(e\in E(P)\).
 \end{theorem}
 
 \begin{proof}
@@ -440,31 +460,40 @@ It remains to rule out small hyperplane complements. Let \(H\) be a hyperplane, 
 \end{enumerate}
 These deductions use only the marked restriction. If \(w\le3\), minimum degree two is incompatible with every vertex having two nonadjacent neighbors.
 
-For \(w=4\), the complement of \(G_I\) is a matching and must have at least two edges, so \(G_I\cong C_4\). Its diagonals have support size two. No vertex can be high-incidence, and hence \(H\) contains a spanning \(5\)-circuit \(J\). Vary \(I\) through \(I_i=J\setminus\{i\}\), \(i\in J\). For each \(\{a,b\}\subset W\), let \(Q_{ab}=(P/\{a,b\})\mid J\). This has rank three because \(P\) is simple and \(J\cup\{a\}\) spans. Each \(I_i\) spans \(Q_{ab}\); thus \(Q_{ab}^*\) is loopless of rank two, described by a partition \(\pi_{ab}\) of \(J\) into at least two parallel classes. Write \(X_i(\pi_{ab})\) for the block of \(i\). For \(l\ne i\),
+We can handle \(w=4,5\) together. Fix a basis \(I\) of \(H\). If it were contained in no spanning \(5\)-circuit of \(H\), every vertex would need three pairwise nonadjacent neighbors. Each member of such an independent triple would have degree at most \(w-3\le2\), a contradiction.
+
+Fix a spanning \(5\)-circuit \(J\) in \(H\), and vary the basis through \(I_i=J\setminus\{i\}\), \(i\in J\). For each pair \(a,b\in W\), the matroid \(Q_{ab}=(P/\{a,b\})\mid J\) has rank three, since \(P\) is simple and \(J\cup\{a\}\) spans. Each \(I_i\) spans \(Q_{ab}\), so its dual is loopless of rank two. Write \(\pi_{ab}\) for the partition of \(J\) into the parallel classes of this dual and \(X_i(ab)\) for the block containing \(i\). For \(l\ne i\),
 \begin{align*}
  l\in D_{ab}(I_i)
  &\iff \rank_P((J\setminus\{i,l\})\cup\{a,b\})=5\\
  &\iff \{i,l\}\text{ is a basis of }Q_{ab}^*
- \iff l\notin X_i(\pi_{ab}).
+ \iff l\notin X_i(ab).
 \end{align*}
-Thus \(D_{ab}(I_i)=J\setminus X_i(\pi_{ab})\). At \(w=4\) every support has size two or three, so each partition has shape \(2+3\). Each pair is a \(3\)-edge in exactly two of the five graphs. This gives \(2\binom42=12\) edges in all, whereas five copies of \(C_4\) require \(20\). Hence \(c^*(P)\ge5\).
 
-Suppose \(w=5\). If a basis \(I\) of \(H\) belonged to no spanning \(5\)-circuit, every vertex would need three pairwise nonadjacent neighbors. Each member of such an independent triple could have at most two neighbors outside it, contradicting minimum degree three. Inspection of the \(2^{10}\) five-vertex graphs likewise gives zero such graphs. Fix a spanning \(5\)-circuit \(J=\{0,1,2,3,4\}\) in \(H\). The partitions \((\pi_{ab})_{\{a,b\}\subset W}\) defined above must satisfy two conditions:
-\begin{itemize}
-\item \emph{Transitivity.} For each \(\{i,l\}\subset J\), membership of \(i,l\) in the same block of \(\pi_{ab}\) means
-\(\rank_P((J\setminus\{i,l\})\cup\{a,b\})<5\). The contracted triple \(J\setminus\{i,l\}\) is independent in \(H\), and neither \(a\) nor \(b\) becomes a loop. The condition therefore says that \(a,b\) are parallel in this contraction. On adjoining equality, it defines a transitive relation on \(W\) for each of the ten pairs \(\{i,l\}\).
-\item \emph{Witness rule.} For every \(i\in J\), \(a\in W\), there are distinct \(b,c\in W\setminus\{a\}\) and distinct \(u,v\in J\setminus\{i\}\) with
+We count the demands made by the \(5w\) choices of \((i,a)\). By the witness properties above, each requires an outside triple \(\{a,b,c\}\) and distinct \(u,v\in J\setminus\{i\}\) with
+\begin{equation}\label{eq:witness}
+ X_i(ab)=\{i,u\},\qquad X_i(ac)=\{i,v\},\qquad
+ X_i(bc)=J\setminus\{u,v\}.
+\end{equation}
+Here we use just two of the neighbors even when \(a\) has high incidence. Call \(bc\) the opposite edge of this witness.
+
+\emph{Capacity of one triple.}
+For a fixed opposite edge \(bc\), its three-element block is unique if present. Thus \(\{u,v\}\) is fixed. Each possible \(i\) must be paired in \(\pi_{ab}\) with one of \(u,v\), so at most two choices work. If two work, both \(\pi_{ab}\) and \(\pi_{ac}\) have two disjoint two-element blocks. Neither edge can then be opposite for any other witness. Consequently a triple supplies at most two demands unless each of its three edges is opposite once. In that case every edge has both a three-element and a two-element block, hence partition type \(3+2\), and the capacity is three.
+
+For \(w=4\) we already have \(3\binom43<20\). For \(w=5\), let \(q\) be the number of edges of type \(3+2\). In the five graphs \(G_{I_i}\), an edge occurs once for each element in a two-element block. This gives two occurrences for edges of type \(3+2\), and at most four for every other edge. Minimum degree two gives
 \[
- X_i(\pi_{ab})=\{i,u\},\qquad X_i(\pi_{ac})=\{i,v\},\qquad
- X_i(\pi_{bc})=J\setminus\{u,v\}.
+ 25\le\sum_{i\in J}|E(G_{I_i})|\le 2q+4(10-q),\qquad q\le7 .
 \]
-\end{itemize}
-Relabel \(W\) and \(J\setminus\{0\}\) so that at \(i=0\), \(a=0\) uses \(b=1,c=2\) with \(u=1,v=2\); this labels one witness and assumes no automorphism. Check~3 searches the \(51\) nontrivial partitions of \(J\) per edge, using transitivity bitmasks and degree and witness pruning. It visits \(18{,}158\) nodes at \(w=5\), and \(20\) nodes in the cross-check at \(w=4\), with zero solutions in both cases. Consequently \(c^*(P)\ge6\) and \(|E(P)|\ge c^*(P)+6\ge12\).
+A graph with at most seven edges on five vertices has at most four triangles. Indeed it has a vertex of degree at most two. If the other four span a clique, the vertex has degree at most one. Otherwise those four span at most two triangles and the vertex adds at most one. Applying this to the edges of type \(3+2\), we obtain total capacity at most
+\[
+ 2\binom53+4=24<25.
+\]
+This rules out \(w=5\), proving \(c^*(P)\ge6\) and hence \(|E(P)|\ge12\).
 \end{proof}
 
 \section{Circuit decompositions and a cogirth bound}\label{sec:harris}
 
-We first isolate the part of the independence complex of a deletion that does not survive contraction (compare Duval \cite{Duval}). Its pieces are indexed by circuits, so that signs in smaller contractions can later be used term by term.
+We first isolate the part of the independence complex of a deletion that does not survive contraction using the partition in the proof of Duval \cite[Lemma~3.3]{Duval}. Its pieces are indexed by circuits, so that signs in smaller contractions can later be used term by term.
 
 \begin{lemma}[Circuit decomposition for nonloops]\label{lem:circuit-id}
 Let \(M\) be a finite matroid of rank \(r\ge1\) and let \(e\in E(M)\) be a nonloop. Then
@@ -486,68 +515,82 @@ For a coloop both sides of \eqref{eq:circuit-id} vanish. Otherwise an independen
 Substitute \(x=t/(1-t)\) and multiply by \((1-t)^r\). Since \(\rank(M/C)=r-|C|+1\), the right-hand side becomes that of \eqref{eq:circuit-id}, and the left becomes \(H_{M\setminus e}-(1-t)H_{M/e}=H_M-H_{M/e}\). Multiplication by \(1-t\) and coefficient extraction give \eqref{eq:g-nesting}; for \(j<r\), any nonnegative index \(j-|C|+1\) is strictly below \(\rank(M/C)\).
 \end{proof}
 
-For a coloopless rank-\(r\) matroid, Brown and Colbourn \cite{BrownColbourn} obtained \(h_{r-1}\le r h_r\), and Swartz \cite[Theorem~6.6, \(i=1\)]{Swartz2004} proved \(h_{r-1}\le (r-1)h_r+1\).
-To retain the cogirth \(c\) in the coefficient of \(h_r\), we compare bases with one internally active element to bases with none.
-At \(c=2\), \eqref{eq:harris} recovers the Brown--Colbourn bound, and Swartz's estimate is tighter when \(h_r>1\). For \(r\ge2\) and \(c\ge3\), the coefficient \(r/(c-1)\) in \eqref{eq:harris} is at most \(r-1\).
-In particular \(c\ge6\) gives \(h_4\le h_5\) in rank five.
-In terms of the dual \(N=M^*\), the inequality reads
-\[
- (\operatorname{girth}(N)-1)[y]T_N(1,y)
- \le \operatorname{corank}(N)\,T_N(1,0).
-\]
+Brown and Colbourn \cite[Theorem~11]{BrownColbourn} proved \(h_{r-1}\le r h_r\) in the cographic setting. Swartz \cite[Theorem~6.6, \(i=1\)]{Swartz2004} gives \(h_{r-1}\le(r-1)h_r+1\) for coloopless matroids. We keep track of cogirth. For \(N=M^*\), the top inequality below reads \((\operatorname{girth}(N)-1)[y]T_N(1,y)\le \operatorname{corank}(N)\,T_N(1,0)\). The comparison comes from counting how many different elements can take the place of a single internally active element in an ordering.
 
-\begin{theorem}[Sharp cogirth activity bound]\label{thm:harris}
-Let \(M\) be any finite matroid of rank \(r\ge1\) with cogirth \(c=c^*(M)\ge2\). Then
+\begin{theorem}[Successive coefficients and cogirth]\label{thm:harris}
+Let \(M\) have rank \(r\ge1\) and cogirth \(c\ge2\). Then
 \begin{equation}\label{eq:harris}
- h_{r-1}(M)\le\frac{r}{c-1}\,h_r(M).
+ (c-1)h_{j-1}(M)\le jh_j(M)\qquad(1\le j\le r).
 \end{equation}
-Consequently, for every finite matroid \(M\) of rank \(r\ge1\) and every \(1\le j\le r\),
-\begin{equation}\label{eq:sign-bound}
- c^*(M)\ge j+1\quad\Longrightarrow\quad g_j(M)\ge0,
-\end{equation}
-and for every nonloop \(e\in E(M)\) and \(0\le j<r\),
-\begin{equation}\label{eq:univ-nest}
- c^*(M)\ge j\quad\Longrightarrow\quad g_j(M/e)\le g_j(M)
-\end{equation}
-(with \(c^*(M)\ge\max(2,j-1)\) already sufficient in \eqref{eq:univ-nest} when \(M\) is simple and \(j\ge2\)).
+After loops are discarded, equality at \(j=r\) holds precisely for \(U_{1,c}^{\oplus r}\). Below the top, equality holds precisely when \(j=1\) and the loopless part is uniform.
 \end{theorem}
 
 \begin{proof}
-Fix a basis \(B\), and give the elements of \(E\) independent uniform priorities \(U_x\) on \([0,1]\), inducing a strict order almost surely. For \(b\in B\), let \(R_b=C^*(b,B)\setminus\{b\}\) be its replacement set and put \(Y_b=\min_{x\in R_b}U_x\). Since \(|R_b|\ge c-1\ge1\),
-\[
- \E[Y_b]=\frac{1}{|R_b|+1}=\frac{1}{|C^*(b,B)|}\le\frac1c.
-\]
-Given all nonbasis priorities, \(b\) is internally active precisely when \(U_b<Y_b\), and these events are conditionally independent over \(b\in B\). With \(Z=\prod_{b'\in B\setminus\{b\}}(1-Y_{b'})\), this gives
-\[
- \Prb(\mathrm{IA}(B)=\{b\})=\E[Y_bZ],\qquad
- \Prb(\mathrm{IA}(B)=\varnothing)=\E[(1-Y_b)Z].
-\]
+Discard loops. For a basis \(B\) and \(b\in B\), write \(R_b=C^*(b,B)\setminus\{b\}\) for its replacements. In a linear order of the ground set, \(b\) is internally active if it precedes every element of \(R_b\). For each order, \(h_j\) counts bases with \(r-j\) internally active elements \cite{Bjorner}. Indeed, assign each independent set to its lexicographically first extending basis. The sets assigned to \(B\) form the interval from its passive elements to \(B\): omitting a passive element permits a smaller replacement, and an earlier extending basis gives such a replacement by fundamental-circuit exchange at the first difference. The interval contributes \(t^j\) to \eqref{eq:hpoly}.
 
-On the product of nonbasis priority spaces, \(Y_b\) is nondecreasing and \(Z\) nonincreasing in each coordinate, regardless of overlaps among replacement sets. For functions \(f,g\) of these opposite monotonicities, fix all but one coordinate and take independent copies \(u,u'\) of that coordinate. Then
+Fix \(B\). Write \(N_0\) for the number of orders with no active element in \(B\), and \(N_b\) for the number with \(b\) alone active. In an order counted by \(N_b\), interchange \(b\) with any \(x\in R_b\). Now \(b\) is passive, and moving \(x\) earlier cannot make any other element of \(B\) active. In the image, \(x\) is the earliest member of \(R_b\), so the order and the choice of \(x\) are recoverable. Hence
 \[
- \E_u[fg]-\E_u[f]\E_u[g]
- =\tfrac12\E_{u,u'}[(f(u)-f(u'))(g(u)-g(u'))]\le0.
+ (c-1)N_b\le |R_b|N_b\le N_0 .
 \]
-The partial expectations retain their respective monotonicities in the other coordinates; induction gives \(\E[fg]\le\E[f]\E[g]\). Applying this Harris inequality, we obtain
-\begin{align*}
- \E[Y_bZ]&\le\E[Y_b]\E[Z]\le \tfrac1c\E[Z],\\
- \E[(1-Y_b)Z]&\ge(1-\E[Y_b])\E[Z]\ge(1-\tfrac1c)\E[Z].
-\end{align*}
-Thus \(\Prb(\mathrm{IA}(B)=\{b\})\le\Prb(\mathrm{IA}(B)=\varnothing)/(c-1)\). Summing over \(b\) and then \(B\) gives
-\[
- \E[\#\{B:|\mathrm{IA}(B)|=1\}]
- \le\frac{r}{c-1}\E[\#\{B:\mathrm{IA}(B)=\varnothing\}].
-\]
+Sum over \(b\) and \(B\) and divide by the number of orders. This proves \eqref{eq:harris} at \(j=r\).
 
-For every strict order, the basis-activity partition of the independence complex \cite{Bjorner} gives
-\(\#\{B:|\mathrm{IA}(B)|=r-i\}=h_i(M)\).
-Indeed, assign an independent set to its lexicographically first extending basis. The sets assigned to \(B\) form the interval \([B\setminus\mathrm{IA}(B),B]\): omitting a passive element permits a smaller replacement, and a smaller extending basis would, by fundamental-circuit exchange at its first differing element, give such a replacement. The interval contributes \(t^{r-|\mathrm{IA}(B)|}\) to \eqref{eq:hpoly}. This proves \eqref{eq:harris}. Equality holds for \(U_{1,c}^{\oplus r}\), with \(H(t)=(1+(c-1)t)^r\) and \(g_r=(c-1)^{r-1}(c-r-1)\).
+Equality forces every \(|R_b|=c-1\), since \(N_0>0\), and every swap map to be onto. If \(x\in R_b\cap R_d\) for \(d\ne b\), put \(x\) first, then \(d\), then all other nonbasis elements, then the remaining basis elements. This order is counted by \(N_0\), but reversing the swap for \(b\) makes \(d\) active. Thus the replacement sets are disjoint. Every nonbasis element belongs to at least one of them, so every fundamental circuit is a parallel pair. This gives \(U_{1,c}^{\oplus r}\), for which \(H=(1+(c-1)t)^r\) gives equality.
 
-For \eqref{eq:sign-bound}, induct on rank. At \(j=r\), cogirth at least \(r+1\) gives \(h_{r-1}\le h_r\) by \eqref{eq:harris}. At \(1\le j<r\), choose a nonloop \(e\); then
+For \(j<r\) induct on rank using \eqref{eq:circuit-id}. All positive-rank contractions have cogirth at least \(c\). The term \(H_{M/e}\) satisfies the inequality by induction. For a circuit term \(t^k H_{M/C}\) put \(k=|C|-1\). If \(k\le j\), induction gives
 \[
- g_j(M)=g_j(M/e)+\sum_{C\ni e}g_{j-|C|+1}(M/C).
+ (c-1)h_{j-k-1}(M/C)\le (j-k)h_{j-k}(M/C)<j h_{j-k}(M/C),
 \]
-Every positive-rank contraction on the right has smaller rank and cogirth at least \(j+1\). Induction, together with \(g_0=1\) and the negative-index convention, gives the sign. Finally every circuit through \(e\) has size at least two, or at least three in a simple matroid. The largest index in the sum in \eqref{eq:g-nesting} is therefore at most \(j-1\), or \(j-2\), respectively. Applying \eqref{eq:sign-bound} proves \eqref{eq:univ-nest} and its simple variant.
+where the first inequality at \(k=j\) reads \(0\le0\). Positivity through the rank follows in lower ranks from \eqref{eq:harris} starting at \(h_0=1\). Terms with \(k>j\) contribute zero. Thus any circuit of size at most \(j+1\) forces strictness by choosing \(e\) in it. Otherwise, with \(n=|E(M)|\), the coefficients through \(j\) are those of the uniform matroid, and
+\(j h_j=(n-r+j-1)h_{j-1}\).
+Since \(c\le n-r+1\), equality requires \(j=1\) and \(c=n-r+1\). The latter says every hyperplane has just \(r-1\) elements, equivalently \(M\) is uniform. Conversely such a matroid gives equality at \(j=1\).
+\end{proof}
+
+\begin{corollary}\label{cor:nest}
+For a matroid \(M\) of rank \(r\ge1\), and a nonloop \(e\),
+\begin{align}
+ c^*(M)\ge j+1&\ \Longrightarrow\ g_j(M)\ge0 &&(1\le j\le r),\label{eq:sign-bound}\\
+ c^*(M)\ge j&\ \Longrightarrow\ g_j(M/e)\le g_j(M) &&(0\le j<r).\label{eq:univ-nest}
+\end{align}
+In the second implication \(c^*(M)\ge\max(2,j-1)\) suffices for simple \(M\) and \(j\ge2\).
+\end{corollary}
+
+\begin{proof}
+The first claim follows from \eqref{eq:harris}. The threshold at \(j=r\) is sharp, since \(U_{1,c}^{\oplus r}\) has \(g_r=(c-1)^{r-1}(c-r-1)\). In \eqref{eq:g-nesting} the largest index is at most \(j-1\), or \(j-2\) for a simple matroid. Use the first claim for positive indices and \(g_0=1\).
+\end{proof}
+
+\subsection{When a fundamental circuit misses at most two basis elements}\label{sec:first}
+
+For Theorem~\ref{thm:long} the rank may be much larger than the cogirth. We can nevertheless compare the top two coefficients by conditioning on the first element of the order. A nonbasis element in first position makes almost the entire basis passive.
+
+\begin{lemma}\label{lem:twomiss}
+Let a loopless rank-\(r\) matroid, \(r\ge3\), on \(n=r+m\) elements have girth at least \(r-1\) and cogirth at least \(c\ge5\). If \((c-4)m+c\ge2r\), then \(h_{r-1}\le h_r\). The inequality is strict if \((c-4)m+c>2r\) or \(m=c\).
+\end{lemma}
+
+\begin{proof}
+Fix \(B\) and take a uniformly random order. Given that \(x\notin B\) comes first, let \(p_x,q_x\) be the conditional probabilities of zero and one active basis elements, respectively. Let \(q_{xb}\) be the probability, under the same conditioning, that \(b\) alone is active. Write \(P_0,P_1\) for the unconditional probabilities. Then
+\begin{equation}\label{eq:first}
+ nP_0=\sum_{x\notin B}p_x,\qquad
+ nP_1=\sum_{x\notin B}\left(q_x+\frac{r p_x+q_x}{n-1}\right).
+\end{equation}
+Indeed, if \(b\in B\) comes first and is alone active, the second element must be some \(x\notin B\). Given this prefix, the probability that all other basis elements are passive is \(p_x+q_{xb}\): moving \(b\) anywhere after \(x\) cannot affect their status. Sum over \(b\).
+
+Only the at most two elements of \(B\setminus P_x\) can be active after \(x\) comes first. Let \(s\) be the sum of their individual activity probabilities and \(t\) the probability that two are active. Then \(q_x=s-2t\) and \(p_x=1-s+t\). With two candidates \(b,d\),
+\[
+ s=\frac1{1+|R_b|}+\frac1{1+|R_d|}\le\frac2c,\qquad
+ t=\frac{s}{2+|R_b\cup R_d|}\ge\frac{s}{m+1}.
+\]
+For the identity, the earliest of the two candidates and all their replacements must be \(b\) or \(d\). Conditional on which comes first, the other must beat its own replacements. Neither replacement set contains \(x\).
+
+Consequently
+\[
+ \frac{q_x}{p_x}\le
+ \frac{2(m-1)}{(c-2)m+c}\le \frac{m-1}{n}.
+\]
+The first bound follows by decreasing \(t\) to \(s/(m+1)\) and then increasing \(s\) to \(2/c\). With at most one candidate the ratio is at most \(1/(c-1)\), also within the first bound since \(m\ge c-1\ge4\). The second bound is the assumed inequality. Substitution in \eqref{eq:first} gives \(P_1\le P_0\). Sum over bases.
+
+For equality, the last ratio bound must be tight, so \((c-4)m+c=2r\). Every \(x\) at every basis must miss two basis elements, since the bound for at most one candidate is strictly smaller. Every circuit can be made fundamental by extending all but one of its elements to a basis. Thus every circuit has size \(r-1\).
+
+If \(m=c\), the dual has rank and girth \(c\), and all its hyperplanes have size \(c+1\). Fix a \((c-2)\)-set. Adding any one point gives an independent set spanning a unique hyperplane, so the hyperplanes through the fixed set partition the remaining \(r+2\) points into triples. But \(2r=c(c-3)\) gives \(r\equiv0\) or \(2\pmod3\), a contradiction.
 \end{proof}
 
 \section{Macaulay shadow arithmetic and the rank-four lemma}\label{sec:rank4}
@@ -597,63 +640,58 @@ by \eqref{eq:mac-cap} in degree \(d-1\).
 In both cases \(a'>a\) at fixed sum. If \(a<m=\binom sd\), then \(u\le s-1\) and \(a'\le\binom{u+1}{d}\le m\). Iteration reaches the desired endpoint. Taking \(m=\binom{v+j-1}{j}\), \(a=m-D_1\), \(b=m-D_2\) in \eqref{eq:mac-cap} gives subadditivity.
 \end{proof}
 
-By Macaulay's theorem and compression, \(\Phi_v^{(j)}(D)\) is the minimum degree-\((j+1)\) upward shadow of \(D\) degree-\(j\) monomials in \(v\) variables. Let \(S\) be simple and coloopless of rank \(d\in\{4,5\}\) on \(n\) points, and put \(v=n-d-1\).
-Write \(D_3=\binom{v+2}{3}-g_3(S)\) and \(D_4=\binom{v+3}{4}-g_4(S)\).
-A line \(L\) of size \(s_L\ge3\) contains \(\binom{s_L}{3}\) dependent triples. The four-sets containing such a triple number \((n-s_L)\binom{s_L}{3}+\binom{s_L}{4}\). No four-set is counted for two lines, and every other dependent four-set is a \(4\)-circuit. Since the coefficient of \(f_3\) in \(g_4\) is \(-(d-2)\), the first-difference formula gives
-\begin{equation}\label{eq:simple-d3d4}
- D_3=\sum_L\binom{s_L}{3},\qquad
- D_4=\sum_L\left[(v+3-s_L)\binom{s_L}{3}+\binom{s_L}{4}\right]+Q_4,
+By Macaulay's theorem and compression, \(\Phi_v^{(j)}(D)\) is the minimum size of the upward shadow of \(D\) degree-\(j\) monomials in \(v\) variables. Indeed, the complement of the shadow consists of the monomials all of whose immediate divisors are among the remaining degree-\(j\) monomials. Initial colex segments of the remaining monomials attain the Macaulay bound.
+
+\subsection{Growth at the first circuit size}\label{sec:shadow}
+
+The same calculation applies to parallel classes, lines and planes. The critical property is that two dependent \(j\)-sets in a \((j+1)\)-set have an independent intersection. This lets us count the defect separately on each flat.
+
+\begin{lemma}\label{lem:shadow}
+Let \(S\) be loopless of rank \(d\) on \(n\ge d+1\) elements. Suppose \(2\le j<d\) and every set of size \(j-1\) is independent. Put \(v=n-d-1\) and
+\(
+ D_i=\binom{v+i-1}{i}-g_i(S)
+\)
+for \(i\ge1\) through \(d\). Then \(D_i=0\) for \(i<j\), and
+\begin{equation}\label{eq:defects}
+ \begin{aligned}
+ D_j&=\sum_F\binom{s_F}{j},\\
+ D_{j+1}&=\sum_F\left[(v+j-s_F)\binom{s_F}{j}+\binom{s_F}{j+1}\right]+Q_{j+1},
+ \end{aligned}
 \end{equation}
-where \(Q_4\) counts \(4\)-circuits. These counting identities hold for either sign of \(g_3(S)\).
-If \(v=0\), then \(S\cong U_{d,d+1}\) and \(g_3(S)=g_4(S)=0\).
-
-For the shadow estimate, suppose \(v\ge1\) and \(g_3(S)\ge0\). Then \(0\le D_3\le\binom{v+2}{3}\).
-The coloopless rank-\((d-2)\) contraction by \(L\) has at least \(d-1\) nonloops, so \(n-s_L\ge d-1\) and \(s_L-2\le v\). The \(\binom{s_L}{3}\) cubics on \(s_L-2\) variables have upward shadow in \(v\) variables of size
-\[
- (v-s_L+2)\binom{s_L}{3}+\binom{s_L+1}{4}
- =(v+3-s_L)\binom{s_L}{3}+\binom{s_L}{4}.
-\]
-Summing over the lines and using minimality and subadditivity gives \(D_4\ge\Phi_v^{(3)}(D_3)\), or
-\begin{equation}\label{eq:simple-g4}
- g_4(S)\le F_3(g_3(S)).
+where \(F\) ranges over rank-\((j-1)\) flats of size \(s_F\ge j\), and \(Q_{j+1}\) counts \((j+1)\)-circuits. In particular,
+\begin{equation}\label{eq:growth}
+ g_j(S)\ge0\quad\Longrightarrow\quad g_{j+1}(S)\le F_j(g_j(S)).
 \end{equation}
-The same inequality holds in the case \(v=0\) considered above.
+\end{lemma}
 
-\subsection{Low-rank preliminaries and the rank-four \(O\)-sequence lemma}
-
-We first prove the cubic bound without invoking the \(g\)-element theorem \cite{Swartz2003}. In all parallel-class arguments in this subsection we discard loops, which affect neither \(H\) nor \(g\).
-
-\begin{itemize}
-\item \emph{At least \(d+1\) classes.}
-Let \(M\) have rank \(d\ge3\), with \(k\ge d+1\) classes of sizes \(a_1,\dots,a_k\), and set \(m=\sum_i a_i\), \(v=m-d-1\). Since \(\sum_i(a_i-1)=m-k\le v\), allocate disjoint blocks of \(a_i-1\) variables among \(v\) variables. Forbid all quadrics internal to a block. The surviving linear and quadratic layers have sizes
+\begin{proof}
+Using \(f_i=\binom ni\) through rank \(d\) in the formula for \(g\) gives the coefficients of \((1-t)^{-v}\) through that rank. The first possible deficit comes from dependent \(j\)-sets. Each is a circuit spanning a unique \(F\). Two in the same \((j+1)\)-set span the same flat, since their intersection is an independent \((j-1)\)-set. Thus the \((j+1)\)-sets containing such a circuit number
 \[
- g_1(M)=v,\qquad g_2(M)=\binom{v+1}{2}-\sum_i\binom{a_i}{2}\ge0.
+ (n-s_F)\binom{s_F}{j}+\binom{s_F}{j+1}
 \]
-The cubic shadow of the quadrics from block \(i\) has size
-\[
- (v-a_i+1)\binom{a_i}{2}+\binom{a_i+1}{3}
- =v\binom{a_i}{2}-2\binom{a_i}{3}.
-\]
-These shadows are disjoint, since a cubic cannot use two variables, counted with multiplicity, in each of two disjoint blocks. Their sizes give exactly the parallel-repetition defects in \(g_3(M)\). Thus \(g_3(M)+L\) cubics survive, where \(L\ge0\) counts dependent triples on three distinct classes. Retaining \(\max(0,g_3(M))\) of the surviving cubics realizes \((1,g_1,g_2,\max(0,g_3))\), even in the presence of coloops.
+per flat. The other dependent sets of that size are circuits. Subtracting \((d+1-j)D_j\) to account for the \(f_j\) term in \(g_{j+1}\) gives \eqref{eq:defects}.
 
-\item \emph{Three classes in coloopless rank three.}
-Here \(V\cong\bigoplus_{i=1}^3 U_{1,1+A_i}\) with \(A_i\ge1\), so \(H_V(t)=\prod_i(1+A_it)\). Take the ordinary commutative tensor product \(D=\bigotimes_{i=1}^3(\mathbb Q\oplus V_i)\) over \(\mathbb Q\), where \(V_i\) is square-zero of dimension \(A_i\) in degree one. This algebra is generated by \(D_1=\bigoplus_i V_i\), has \(D_0=\mathbb Q\), and has Hilbert series \(H_V\). Choose \(0\ne v_i\in V_i\) and put \(\ell=v_1+v_2+v_3\). If \(\ell\sum_i u_i=0\) for \(u_i\in V_i\), its \(V_i\otimes V_j\) components give
+If \(g_j\ge0\), then \(D_j\le\binom{v+j-1}{j}\). For \(v=0\) the sum is empty and \(g_{j+1}=-Q_{j+1}\le0\). Otherwise \(s_F-j+1\le v\) for each summand. On a block of \(s_F-j+1\) variables the full degree-\(j\) layer has size \(\binom{s_F}{j}\). Its shadow in all \(v\) variables has size
 \[
- u_i\otimes v_j+v_i\otimes u_j=0\qquad(i<j).
+ (v+j-1-s_F)\binom{s_F}{j}+\binom{s_F+1}{j+1}
+ =(v+j-s_F)\binom{s_F}{j}+\binom{s_F}{j+1}.
 \]
-Projecting modulo \(\mathbb Qv_i\) in the \(i\)-factor shows that \(u_i=s_iv_i\) for each \(i\). Thus \(s_i+s_j=0\) for every pair, forcing all \(s_i=0\) in characteristic zero. Multiplication by \(\ell\) is injective from \(D_1\) to \(D_2\), and also from \(D_0\) to \(D_1\) since \(\ell\ne0\). Hence the standard graded quotient \(Q=D/(\ell)\) has \(\dim Q_j=g_j(V)\) for \(j=0,1,2\), while
-\[
- \dim Q_3=h_3(V)-\rank(\ell:D_2\to D_3)\ge\max(0,g_3(V)).
-\]
-Macaulay's theorem applied to \(Q\) gives
-\(\max(0,g_3(V))\le\dim Q_3\le F_2(g_2(V))\); its lower layers already satisfy Macaulay growth.
-\end{itemize}
+Each term therefore dominates \(\Phi_v^{(j)}(\binom{s_F}{j})\). Subadditivity gives \(D_{j+1}\ge\Phi_v^{(j)}(D_j)\). We need no simultaneous placement of the blocks.
+\end{proof}
 
-Thus top-clipped \(g(V)\) is an \(O\)-sequence for every coloopless rank-three matroid \(V\), and \(g(V)\) itself is an \(O\)-sequence exactly when \(g_3(V)\ge0\). We record three consequences and related sign facts.
+\subsection{Rank three and the rank-four criterion}
+
+In the rest of this section discard loops. With \(k\) parallel classes of sizes \(a_i\) and \(v=n-d-1\), direct substitution gives
+\begin{equation}\label{eq:degree2}
+ g_1=v,\qquad g_2=\binom{v+1}{2}-\sum_i\binom{a_i}{2}\qquad(d\ge2).
+\end{equation}
+For \(k\ge d+1\) the sum is at most \(\binom{v+1}{2}\), since \(\sum_i(a_i-1)\le v\) and \(x\mapsto\binom{x+1}{2}\) is superadditive. If \(k=d\) and the matroid is coloopless, it is a direct sum of rank-one classes with \(A_i=a_i-1\ge1\). For \(d\ge3\),
+\[
+ g_2=\sum_{i<j}A_i A_j-\sum_i A_i\ge0,
+\]
+since \(2A_iA_j\ge A_i+A_j\). Also \(g_1\ge0\) in every coloopless matroid of positive rank. Thus \eqref{eq:degree2} and Lemma~\ref{lem:shadow} with \(j=2\) give the top-clipped \(O\)-sequence property in coloopless rank three, including the case of just three classes. We record two facts for rank four.
 
 \begin{enumerate}
-\item \emph{The subtop sign in rank three.}
-In coloopless rank three, \(g_2\ge0\) by the block construction for at least four classes; for three classes of reduced sizes \(A,B,C\ge1\), it is \(AB+BC+CA-A-B-C\ge0\). Also \(g_1\ge0\) in every coloopless matroid of positive rank.
 
 \item \emph{Rank-four nesting and extension monotonicity.}
 For a coloopless rank-four matroid \(T\) and a nonloop \(p\),
@@ -665,14 +703,14 @@ In \eqref{eq:g-nesting} at \(i=3\), a parallel pair accesses \(g_2\) in coloople
 \item \emph{The simple rank-four sign criterion.}
 For a simple coloopless rank-four \(S\), one has \(g_3(S)\ge0\) except for \(S\cong U_{2,3}\oplus U_{2,B+2}\), \(B\ge1\), when \(g_3(S)=-1\) and \(g_4(S)=-B<0\).
 
-Indeed, a \(5\)-circuit gives a coloopless spanning \(U_{4,5}\) with \(g_3=0\), so Fact~2 applies. For a \(4\)-circuit \(C\), colooplessness supplies two points \(x,y\notin\cl_S(C)\). Either point extends a basis of \(C\) to rank four, and deleting an element of \(C\) preserves its rank. Thus \(S_0=S\mid(C\cup\{x,y\})\) is simple and coloopless of rank four on six points.
+Indeed, a \(5\)-circuit gives a coloopless spanning \(U_{4,5}\) with \(g_3=0\), so Fact~1 applies. For a \(4\)-circuit \(C\), colooplessness supplies two points \(x,y\notin\cl_S(C)\). Either point extends a basis of \(C\) to rank four, and deleting an element of \(C\) preserves its rank. Thus \(S_0=S\mid(C\cup\{x,y\})\) is simple and coloopless of rank four on six points.
 If \(\tau\) is its number of triangles, then \(f_1=6\), \(f_2=15\), and \(f_3=20-\tau\). Thus
 \[
  g_3(S_0)=f_3-3f_2+6f_1-10=(20-\tau)-3\cdot15+6\cdot6-10=1-\tau .
 \]
 The complement of a triangle is a three-element parallel class in the loopless rank-two dual.
 Two such classes would exhaust its six elements, giving \(S_0\cong U_{2,3}\oplus U_{2,3}\), which has no \(4\)-circuit.
-Since \(C\) is a circuit of \(S_0\), we have \(\tau\le1\), and Fact~2 gives \(g_3(S)\ge g_3(S_0)\ge0\).
+Since \(C\) is a circuit of \(S_0\), we have \(\tau\le1\), and Fact~1 gives \(g_3(S)\ge g_3(S_0)\ge0\).
 
 In the remaining case all circuits are triangles. Two nontrivial lines cannot meet: choosing two points other than the intersection on each produces a \(4\)-circuit. Colooplessness and rank four now give \(S\cong U_{2,A+2}\oplus U_{2,B+2}\), with \(A,B\ge1\). Put \(X=\binom{A+1}{2}\), \(Y=\binom{B+1}{2}\). Expanding \((1+At+Xt^2)(1+Bt+Yt^2)\) gives
 \[
@@ -682,12 +720,16 @@ In the remaining case all circuits are triangles. Two nontrivial lines cannot me
 This is nonnegative for \(A,B\ge2\); for \(A=1\) the expansion gives \(g_3=-1\), \(g_4=-B\), and the case \(B=1\) is symmetric.
 \end{enumerate}
 
-\begin{lemma}[Rank-four \(O\)-sequence lemma]\label{lem:rank4}
-Let \(R\) be a finite matroid of rank four with at least five simple parallel classes and \(g_3(R)\ge0\) (whether \(R\) is coloopless or has coloops). Then the top-clipped sequence \((1,g_1(R),g_2(R),g_3(R),\max(0,g_4(R)))\) is an \(O\)-sequence.
+\begin{lemma}[Rank-four criterion]\label{lem:rank4}
+For a finite rank-four matroid \(R\), the top-clipped sequence
+\[
+ (1,g_1(R),g_2(R),g_3(R),\max(0,g_4(R)))
+\]
+is an \(O\)-sequence if and only if \(g_1,g_2,g_3\ge0\). If \(R\) is coloopless or has at least five nonloop parallel classes, it suffices to check \(g_3\ge0\).
 \end{lemma}
 
 \begin{proof}
-The block construction gives the layers through degree three. Only a positive \(g_4(R)\) requires a further bound. If \(R\) has a coloop, then \(g_4(R)=-h_3(R)\le0\).
+Necessity is immediate. The sign observations after \eqref{eq:degree2} give the last assertion once we prove sufficiency. Assume \(g_1,g_2,g_3\ge0\). Then \(n\ge5\) after removing loops. Equation~\eqref{eq:degree2} and Lemma~\ref{lem:shadow} with \(j=2\) give the layers through degree three. Only a positive \(g_4(R)\) requires a further bound. If \(R\) has a coloop, then \(g_4(R)=-h_3(R)\le0\).
 
 Suppose \(R\) is coloopless but \(\si(R)\) has a coloop. Its class splits off, giving \(R=V\oplus U_{1,A+1}\) with \(A\ge1\) and \(V\) coloopless of rank three. Now \(H_R=H_V(1+At)\), so
 \[
@@ -707,10 +749,10 @@ Suppose \(g_3(T)\ge0\) and top-clipped \(g(T)\) is an \(O\)-sequence. The coloop
 \]
 quartics. Trim its top layer. Also \(g_3(T')=g_3(T)+g_2(T/p)\ge g_3(T)\ge0\), so the step can be repeated.
 
-If \(g_3(S)\ge0\), the block construction and \eqref{eq:simple-g4} start this induction. If \(g_3(S)<0\), the sign criterion gives \(g_4(S)<0\). As long as \(g_3(T)<0\), the change in \(g_4\) is \(g_3(T/p)\le g_3(T)<0\). Thus at the first \(T_0\) with \(g_3(T_0)\ge0\), which exists by the hypothesis on \(R\), we still have \(g_4(T_0)<0\). Its clipped quartic layer is zero and its lower layers are supplied by the block construction, since the number of classes has not changed. This starts the induction at \(T_0\).
+If \(g_3(S)\ge0\), \eqref{eq:degree2} and Lemma~\ref{lem:shadow} for \(j=2,3\) start this induction. If \(g_3(S)<0\), the sign criterion gives \(g_4(S)<0\). As long as \(g_3(T)<0\), the change in \(g_4\) is \(g_3(T/p)\le g_3(T)<0\). Thus at the first \(T_0\) with \(g_3(T_0)\ge0\), which exists by the hypothesis on \(R\), we still have \(g_4(T_0)<0\). Its clipped quartic layer is zero and its lower layers follow from \eqref{eq:degree2} and Lemma~\ref{lem:shadow} with \(j=2\). This starts the induction at \(T_0\).
 \end{proof}
 
-\section{Triangle splitting, core sign certificate, and quintic growth}\label{sec:quintic}
+\section{Triangle splitting and quintic growth}\label{sec:quintic}
 
 \subsection{Plane overlaps and the triangle split}
 
@@ -722,8 +764,12 @@ In a triangle-free simple rank-five matroid, each dependent four-set spans a uni
 summed over unordered pairs of lines in \(F\).
 
 \begin{remark}\label{rem:overlap}
-For a five-point plane of two triangles meeting at a point, there is one \(4\)-circuit (\(Q_F=1\)) and one duplicated five-set (\(A_F=1\)). After the full single-line quintic shadows have been charged, the residual defect at \(F\) is
-\((n-7)Q_F-A_F=n-8=v-2\), strictly less than \(\Phi_v^{(4)}(1)=v\), where \(v=n-6\). This persists at arbitrarily large cogirth: truncate the direct sum of \(F\) and arbitrarily many free points to rank five. Thus isolated plane charging does not give \(g_5\le F_4(g_4)\) in the presence of triangles.
+Suppose that a plane consists of two triangles meeting at one point. For \(n=|E|\) and \(v=n-6\), the quintic defect is
+\(\binom{v+4}{5}-g_5=\Delta_5-2\Delta_4+3\Delta_3\), where \(\Delta_i\) counts dependent \(i\)-sets. After counting each line separately, the four points off the intersection give one more \(4\)-circuit. Extending it outside the plane adds \(n-5\) five-sets, while the plane itself was counted twice. The residual defect is therefore
+\[
+ (n-5)-1-2=n-8=v-2<\Phi_v^{(4)}(1)=v .
+\]
+This persists at arbitrarily large cogirth by truncating the direct sum of this plane and arbitrarily many free points to rank five. Thus isolated plane charging does not give \(g_5\le F_4(g_4)\) in the presence of triangles.
 \end{remark}
 
 Instead of allocating the overlap, we remove a triangle point and separate its two contraction contributions. Let \(T\) be simple and coloopless of rank five with triangle \(\{e,p,q\}\). Put
@@ -746,7 +792,7 @@ Moreover, if \(g_4(A)\ge0\), \(g_3(B)\ge0\), and the top-clipped vectors of \(g(
 \end{lemma}
 
 \begin{proof}
-By parallelism \(B/p\) agrees with \(V\) up to loops and relabelling. The only possible coloop of \(B\) is \(p\): any newly created coloop \(x\) after deleting \(q\) would give a \(2\)-cocircuit \(\{x,q\}\) of \(T/e\), which cannot meet the circuit \(\{p,q\}\) just once. If \(p\) is a coloop, \(H_B=H_V\); otherwise \eqref{eq:r4-nest} gives \(g_i(B)\ge g_i(V)\) for \(i\le3\).
+By parallelism \(B/p\) agrees with \(V\) up to loops and relabeling. The only possible coloop of \(B\) is \(p\): any newly created coloop \(x\) after deleting \(q\) would give a \(2\)-cocircuit \(\{x,q\}\) of \(T/e\), which cannot meet the circuit \(\{p,q\}\) just once. If \(p\) is a coloop, \(H_B=H_V\); otherwise \eqref{eq:r4-nest} gives \(g_i(B)\ge g_i(V)\) for \(i\le3\).
 
 For the first inequality, apply \eqref{eq:circuit-id} to \((T,e)\) and \((T/e,q)\). Using \(t(H_{T/e}-H_V)=H_B-(1-t)H_{T/e}\), we get
 \begin{align*}
@@ -757,11 +803,9 @@ For the first inequality, apply \eqref{eq:circuit-id} to \((T,e)\) and \((T/e,q)
 \end{align*}
 We match each \(D\) in the second sum to a \(C\) in the first, preserving the summand.
 
-If \(D\) is independent in \(T\), minimal dependence in \(T/e\) makes \(C=D\cup\{e\}\) a circuit of \(T\). It has \(|C|-1=|D|\) and the required closure \(\cl_T(D\cup\{e\})\).
+A circuit \(D\) of \(T/e\) independent in \(T\) lifts to the circuit \(C=D\cup\{e\}\) of \(T\), since all proper subsets of \(D\) remain independent after contraction. Use this lift whenever possible.
 
-If \(D\) is dependent in \(T\), every proper subset is independent, so \(D\) is a circuit and
-\(\rank_T(D)=|D|-1\), \(\rank_T(D\cup\{e\})=|D|\). In particular \(e\notin\cl_T(D)\). Also \(p\notin D\), since the circuit \(\{p,q\}\) of \(T/e\) belongs to the preceding case. Put \(X=D\setminus\{q\}\) and \(C=X\cup\{e,p\}\). Now \(X\cup\{e\}\) is independent, while \(q\in\cl_T(X)\) and \(p\in\cl_T(\{e,q\})\) make \(C\) dependent. The set \(X\cup\{p\}\) is independent, for \(p\in\cl_T(X)=\cl_T(D)\) would imply \(e\in\cl_T(\{p,q\})\subseteq\cl_T(D)\). Finally, if \(J\subsetneq X\) and \(p\in\cl_T(J\cup\{e\})\), then \(q\in\cl_T(J\cup\{e\})\). Since \(q\notin\cl_T(J)\), exchange would give \(e\in\cl_T(J\cup\{q\})\subseteq\cl_T(D)\), again impossible. Thus \(C\) is a circuit, with \(|C|-1=|D|\). The triangle gives
-\(\cl_T(C)=\cl_T(D\cup\{e\})\), since each side spans the omitted triangle point.
+Otherwise \(D\) is itself a circuit of \(T\) and \(e\notin\cl_T(D)\), since \(\rank_T(D\cup\{e\})=|D|\). The point \(p\) does not lie in \(D\): the pair \(\{p,q\}\) in \(T/e\) belongs to the first case. Replace \(q\) by its parallel mate \(p\) in \(T/e\). This gives another circuit \(D'\) of \(T/e\), now independent in \(T\). Indeed \(D\setminus\{q\}\) is independent and spans \(q\), and \(p\in\cl_T(D)\) would force \(e\in\cl_T(D)\). Lift \(D'\) instead. In both cases \(|C|-1=|D|\) and \(\cl_T(C)=\cl_T(D\cup\{e\})\), by the triangle.
 
 The two images are distinguished by membership of \(q\); one recovers \(D\) as \(C\setminus\{e\}\) or \((C\setminus\{e,p\})\cup\{q\}\), respectively. Equal closures give identical contractions on the complement of the common flat, with only loops elsewhere. Thus \(H_{T/C}=H_{(T/e)/D}\) for matched terms, and
 \[
@@ -778,15 +822,15 @@ is therefore an order ideal. For \(0\le i\le4\) its layer size is \(g_i(A)+g_{i-
 Trimming to \(\max(0,g_5(T))\) proves the claim.
 \end{proof}
 
-\subsection{A sign certificate from a spanning \(R_8\)}\label{sec:core-cert}
+\subsection{Signs from a spanning \texorpdfstring{\(R_8\)}{R8}}\label{sec:core-cert}
 
 The subtop signs in Lemma~\ref{lem:tri-nest} do not hold for arbitrary triangle deletions. For example, take \(T=U_{2,3}\oplus V_0\), where \(V_0\) consists of two triangles meeting at a point; splitting the \(U_{2,3}\) triangle gives \(g_4(A)=-2\) and \(g_3(B)=-1\). We shall keep a fixed spanning \(R_8\) during deletion. Its binary representation bounds the dependencies created by contracting an outside point, even when that point has no representation.
 
 \begin{proposition}[\(R_8\) core sign certificate and persistence]\label{prop:core}
 Let \(T\) be any simple rank-five matroid containing a spanning restriction \(N\cong R_8\), and let \(e\in E(T)\setminus E(N)\). Put \(K=(T/e)\mid E(N)\). Then:
 \begin{enumerate}
-\item \(K\) is coloopless of rank four with at least five simple parallel classes, \(g_3(K)\ge0\), and \(g_3(U)\ge0\) for every spanning extension \(U\) of \(K\).
-\item If \(p,q\in E(N)\) are distinct and parallel in \(K\), then \(K\setminus q\) has at least five simple classes, \(g_3(K\setminus q)\ge0\), and \(g_3(U)\ge0\) for every spanning extension \(U\) of \(K\setminus q\).
+\item \(K\) is coloopless of rank four with at least five nonloop parallel classes, \(g_3(K)\ge0\), and \(g_3(U)\ge0\) for every spanning extension \(U\) of \(K\).
+\item If \(p,q\in E(N)\) are distinct and parallel in \(K\), then \(K\setminus q\) has at least five nonloop parallel classes, \(g_3(K\setminus q)\ge0\), and \(g_3(U)\ge0\) for every spanning extension \(U\) of \(K\setminus q\).
 \item Every simple spanning extension \(U\) of \(N\) is coloopless and satisfies \(g_4(U)\ge2\).
 \end{enumerate}
 \end{proposition}
@@ -794,7 +838,7 @@ Let \(T\) be any simple rank-five matroid containing a spanning restriction \(N\
 \begin{proof}
 Simplicity of \(T\) gives eight nonloops in \(K\), of rank four since \(N\) spans \(e\). A flat of \(K\) is a flat of \(N\) and its rank in \(N\) is at most one larger. In particular a coloop of \(K\) would also be a coloop of \(N\), so \(K\) is coloopless. As \(N\) is simple and triangle-free, its rank-two flats have size at most two. Its rank-three flats are triangle-free restrictions of \(F_7\) and have size at most four. Thus the parallel classes of \(K\) have size at most two and its rank-two flats have size at most four.
 
-If \(K\) is simple, the only eight-point exception to the simple rank-four sign criterion is \(U_{2,3}\oplus U_{2,5}\), with a five-point line. This is excluded, so \(g_3(K)\ge0\) and Fact~2 of Section~\ref{sec:rank4} gives persistence.
+If \(K\) is simple, the only eight-point exception to the simple rank-four sign criterion is \(U_{2,3}\oplus U_{2,5}\), with a five-point line. This is excluded, so \(g_3(K)\ge0\) and Fact~1 of Section~\ref{sec:rank4} gives persistence.
 
 Otherwise fix a parallel pair \(p,q\) of \(K\). Then \(\{e,p,q\}\) is a triangle of \(T\). In the binary representation of \(N\) alone, put \(b=p+q\) and project \(N\) modulo \(b\) to obtain \(K_{\mathrm{bin}}\). We claim that for \(J\subseteq E(N)\),
 \begin{equation}\label{eq:rank-comp}
@@ -823,14 +867,14 @@ By \eqref{eq:rank-comp}, \(K\setminus q\) has \(u'\le u\) parallel pairs, all bi
 \begin{equation}\label{eq:L-prime}
  L'\le L+(u-u').
 \end{equation}
-Every such triple is dependent in \(K_{\mathrm{bin}}\setminus q\). Unless counted by \(L\), it contains a binary pair \(\{s,t\}\) not parallel in \(K\), and a third point \(w\ne q,s,t\). The flat \(F_0=\cl_T(\{p,q,s,t\})\) has rank three, contains \(e\), and meets \(N\) in precisely those four points by the rank-three flat bound. Also \(F_1=\cl_T(\{s,t,w,e\})\) has rank three. Both flats contain the rank-three set \(\{s,t,e\}\), since \(s,t\) are not parallel in \(K\). Thus \(F_0=F_1\), forcing \(w=p\). Each of the \(u-u'\) uncollapsed pairs accounts for at most one extra triple, proving \eqref{eq:L-prime}.
+Every such triple is dependent in \(K_{\mathrm{bin}}\setminus q\). Unless counted by \(L\), it contains a binary pair \(\{s,t\}\) not parallel in \(K\), and a third point \(w\ne q,s,t\). The flat \(F_0=\cl_T(\{p,q,s,t\})\) has rank three, contains \(e\), and meets \(N\) in precisely those four points by the rank-three flat bound. Since \(\{s,t,w\}\) has rank two in \(K\), the flat \(F_1=\cl_T(\{s,t,w,e\})\) has rank three. Both flats contain the rank-three set \(\{s,t,e\}\), since \(s,t\) are not parallel in \(K\). Thus \(F_0=F_1\), forcing \(w=p\). Each of the \(u-u'\) uncollapsed pairs accounts for at most one extra triple, proving \eqref{eq:L-prime}.
 
-On seven nonloops of rank four there are now \(u'\) doubletons and \(7-2u'\) singletons, with \(v=7-5=2\). The cubic count of Section~\ref{sec:rank4} gives
+On seven nonloops of rank four there are now \(u'\) doubletons and \(7-2u'\) singletons, with \(v=7-5=2\). Equation~\eqref{eq:defects} with \(j=2\) gives
 \[
  g_3(K\setminus q)=\binom43-2u'-L'
  =4-2u'-L'\ge (4-2u-L)+(u-u')\ge0.
 \]
-Restoring \(q\) gives \(g_3(K)=g_3(K\setminus q)+g_2(K/q)\ge0\), since \(K/q\) is coloopless of rank three. Fact~2 gives persistence for \(K\), and for \(K\setminus q\) if the latter is coloopless.
+Restoring \(q\) gives \(g_3(K)=g_3(K\setminus q)+g_2(K/q)\ge0\), since \(K/q\) is coloopless of rank three. Fact~1 gives persistence for \(K\), and for \(K\setminus q\) if the latter is coloopless.
 
 Otherwise its only coloop is \(p\), by circuit--cocircuit orthogonality as in Lemma~\ref{lem:tri-nest}. Then \(E(N)\setminus\{p,q\}\) has rank three in \(K\) and at most four in \(N\). Colooplessness of \(N\) forces \(\{p,q\}\) to be its unique series pair \(\{h,h'\}\). Modulo \(h+h'\) the six remaining binary points are
 \[
@@ -843,7 +887,7 @@ Add the points of a spanning extension of \(K\setminus q\) one at a time, ignori
 Finally \(N\) is spanning and coloopless, so every simple spanning extension is coloopless. Start at \(g_4(N)=12-10=2\). Each addition \(U'\to U'+e\) contributes \(g_3((U'+e)/e)\ge0\) by (1), since the contraction extends the corresponding \(K\). This proves (3).
 \end{proof}
 
-\subsection{Quintic growth for simple extensions of \(R_8\)}\label{sec:quintic-thm}
+\subsection{Quintic growth for simple extensions of \texorpdfstring{\(R_8\)}{R8}}\label{sec:quintic-thm}
 
 \begin{theorem}\label{thm:quintic}
 If \(T\) is any simple rank-five matroid containing \(R_8\) as a spanning restriction, then the top-clipped sequence \((1,g_1(T),g_2(T),g_3(T),g_4(T),\max(0,g_5(T)))\) is an \(O\)-sequence.
@@ -853,30 +897,10 @@ If \(T\) is any simple rank-five matroid containing \(R_8\) as a spanning restri
 Fix \(N\cong R_8\) in \(T\) and induct on \(|E(T)\setminus E(N)|\). Proposition~\ref{prop:core}(3) gives colooplessness and \(g_4(T)\ge2\).
 
 \emph{Triangle-free case.}
-Put \(n=|E(T)|\ge8\), \(v=n-6\ge2\). Then
-\[
- g_1=v,\qquad g_2=\binom{v+1}{2},\qquad g_3=\binom{v+2}{3},
- \qquad 0<g_4\le\binom{v+3}{4}=F_3(g_3).
-\]
-Every dependent four-set is a circuit spanning a unique plane \(F\), so the quartic defect is
-\[
- D_4=\binom{v+3}{4}-g_4=\sum_F\binom{|F|}{4}\le\binom{v+3}{4}.
-\]
-Two \(4\)-circuits in a five-set share an independent triple and therefore span the same plane. Thus five-sets containing a \(4\)-circuit partition by plane, with count
-\((n-|F|)\binom{|F|}{4}+\binom{|F|}{5}\) per plane; all other dependent five-sets are \(5\)-circuits, counted by \(Q_5\). Since \(g_5=f_5-2f_4+3f_3-4f_2+5f_1-6\), we get
-\[
- D_5=\binom{v+4}{5}-g_5
- =\sum_F\left[(v+4-|F|)\binom{|F|}{4}+\binom{|F|}{5}\right]+Q_5.
-\]
-The coloopless rank-two contraction \(T/F\) has at least three nonloops, giving \(n-|F|\ge3\) and \(|F|-3\le v\). The \(\binom{|F|}{4}\) quartics on a block of \(|F|-3\) variables have quintic shadow in \(v\) variables of size
-\[
- (v-|F|+3)\binom{|F|}{4}+\binom{|F|+1}{5}
- =(v+4-|F|)\binom{|F|}{4}+\binom{|F|}{5}.
-\]
-Minimality and subadditivity of \(\Phi_v^{(4)}\) give \(D_5\ge\Phi_v^{(4)}(D_4)\), or \(g_5\le F_4(g_4)\), as required.
+Put \(v=|E(T)|-6\ge2\). The layers through degree three are full, with \(g_i=\binom{v+i-1}{i}\). By \eqref{eq:defects}, \(g_4\le\binom{v+3}{4}=F_3(g_3)\). Since \(g_4\ge2\), Lemma~\ref{lem:shadow} with \(j=4\) gives \(g_5\le F_4(g_4)\). This proves the assertion even when the top is clipped.
 
 \emph{Triangle case.}
-Since \(N\) is triangle-free, choose a triangle \(\{e,p,q\}\) with \(e\notin E(N)\), labelling \(q\) outside \(N\) if either remaining point lies outside. Form \(A=T\setminus e\), \(B=(T/e)\setminus q\), \(V=T/\{e,q\}\).
+Since \(N\) is triangle-free, choose a triangle \(\{e,p,q\}\) with \(e\notin E(N)\), labeling \(q\) outside \(N\) if either remaining point lies outside. Form \(A=T\setminus e\), \(B=(T/e)\setminus q\), \(V=T/\{e,q\}\).
 \begin{itemize}
 \item \(A\) is simple and contains \(N\) with fewer outside points. Induction realizes its clipped sequence and Proposition~\ref{prop:core}(3) gives \(g_4(A)\ge2\).
 \item \(B\) is a spanning extension of \(K=(T/e)\mid E(N)\) if \(q\notin E(N)\), and of \(K\setminus q\) if \(p,q\in E(N)\). Proposition~\ref{prop:core}(1)--(2) gives at least five classes and \(g_3(B)\ge0\), so Lemma~\ref{lem:rank4} realizes its clipped sequence.
@@ -885,9 +909,9 @@ Since \(N\) is triangle-free, choose a triangle \(\{e,p,q\}\) with \(e\notin E(N
 Lemma~\ref{lem:tri-nest} now gives the conclusion for \(T\).
 \end{proof}
 
-\section{Nested colex lift and proof of Theorem~\ref{thm:main}}\label{sec:lift}
+\section{The parallel-extension lift and the two theorems}\label{sec:lift}
 
-We recall the parallel-extension lemma of Wu and Peng \cite[Lemma~1]{WPBinary}, stated there for arbitrary simple matroids.
+We use the parallel-extension lemma of Wu and Peng \cite[Lemma~1]{WPBinary}, making explicit what its construction gives for first differences after contraction.
 An independent set in a parallel extension determines the classes in which an extra copy was chosen.
 Contracting those classes gives the corresponding term of its \(h\)-polynomial.
 We describe the monomial construction because division by a variable marking an extra copy is exactly where nesting is needed.
@@ -899,37 +923,112 @@ Let \(P\) be a simple matroid of rank \(r\). For every independent set \(I\) of 
 \item \(g_I\) is an \(O\)-sequence; and
 \item \(g_{I\cup\{e\},j}\le g_{I,j}\) for all \(0\le j<d_I\) whenever \(e\notin I\) and \(I\cup\{e\}\) is independent.
 \end{enumerate}
-Then every matroid \(M\) obtained from \(P\) by replacing each point \(e\in E(P)\) with a nonempty parallel class of size \(1+a_e\) (\(a_e\ge0\)), and adjoining arbitrarily many loops, has a pure \(O\)-sequence realizing \(h(M)\).
+Then every matroid \(M\) obtained from \(P\) by replacing each point \(e\in E(P)\) with a nonempty parallel class of size \(1+a_e\) (\(a_e\ge0\)), and adjoining arbitrarily many loops, has a pure \(O\)-sequence realizing \(h(M)\). Moreover, \(g\) is an \(O\)-sequence through the rank of every contraction of \(M\), including \(M\) itself.
 \end{lemma}
 
 \begin{proof}
-Delete loops. Let \(X_I\) be the compressed ideal on \(x_1,x_2,\dots\) with layers \(g_{I,0},\dots,g_{I,d_I}\); for \(|I|=r\), \(X_I=\{1\}\). By (3), \(X_{I\cup\{e\}}\subseteq X_I\) for each independent enlargement. Adjoin one common variable \(z\) and put
-\[
- D_I=\{uz^c:u\in X_I,\ 0\le c\le d_I-\deg u\}.
-\]
-This is an order ideal, and each monomial extends by a power of \(z\) to degree \(d_I\). Its layer size in degree \(j\le d_I\) is \(\sum_{k=0}^j g_{I,k}=h_j(P/I)\), with \(h_{d_I}>0\) by (1). Both the inclusion of the \(X_I\)'s and the decreasing degree bounds give \(D_{I\cup\{e\}}\subseteq D_I\).
+Delete loops. Let \(X_I\) be the compressed ideal on \(x_1,x_2,\dots\) with layers \(g_{I,0},\dots,g_{I,d_I}\), taking \(X_I=\{1\}\) when \(|I|=r\). By (3), \(X_{I\cup\{e\}}\subseteq X_I\) for each independent enlargement.
 
-Introduce \(a_e\) new variables \(y_{e,1},\dots,y_{e,a_e}\) for the extra copies in class \(e\). Set
+First choose one representative in each class so that \(P\) is a restriction of \(M\). For each independent \(J\) in \(P\) contract its chosen representatives. This covers all contractions of \(M\) up to loops and relabeling, since we may contract a basis of the contracted set, and parallel copies are interchangeable. Put \(d_J=r-|J|\). An independent set \(K\) of \(P/J\) lifts to \(\prod_{e\in K}(1+a_e)\) sets in \(M/J\). Mark the subset \(I\subseteq K\) using extra copies. Summing first over \(I\) in \eqref{eq:hpoly} gives
 \[
- \mathcal M=\bigcup_{I\in\mathcal I(P)}
- \left\{\left(\prod_{e\in I}y_{e,k_e}\right)m:
-      1\le k_e\le a_e\ (e\in I),\ m\in D_I\right\}.
+ H_{M/J}(t)=\sum_{I\in\mathcal I(P/J)}
+ t^{|I|}\left(\prod_{e\in I}a_e\right)H_{P/(J\cup I)}(t),
 \]
-A slice with an empty choice range contributes nothing. Division by \(x_i\) or \(z\) stays in the slice; division by \(y_{e,k_e}\) uses \(D_I\subseteq D_{I\setminus\{e\}}\). Every monomial extends to degree \(|I|+d_I=r\), so \(\mathcal M\) is pure. The \(y\)-factors determine the slice and the copy choices, giving degree polynomial
+since the remaining elements range over independent sets of \(P/(J\cup I)\).
+
+Introduce variables \(y_{e,1},\dots,y_{e,a_e}\) for the extra copies in each class \(e\). Take
 \[
- \sum_{I\in\mathcal I(P)}t^{|I|}\left(\prod_{e\in I}a_e\right)H_{P/I}(t).
+ \mathcal X_J=\bigcup_{I\in\mathcal I(P/J)}
+ \left\{\left(\prod_{e\in I}y_{e,k_e}\right)u:
+      1\le k_e\le a_e\ (e\in I),\ u\in X_{J\cup I}\right\}.
 \]
-On the matroid side each independent \(J\) of \(P\) lifts to
-\(\prod_{e\in J}(1+a_e)=\sum_{I\subseteq J}\prod_{e\in I}a_e\)
-independent sets of \(M\). Substitution in \eqref{eq:hpoly} and summation first over \(I\) give
-\begin{align*}
- H_M(t)
- &=\sum_{I\in\mathcal I(P)}t^{|I|}\left(\prod_{e\in I}a_e\right)
-   \sum_{K\in\mathcal I(P/I)}t^{|K|}(1-t)^{r-|I|-|K|}\\
- &=\sum_{I\in\mathcal I(P)}t^{|I|}\left(\prod_{e\in I}a_e\right)H_{P/I}(t).
-\end{align*}
-Thus \(\mathcal M\) realizes \(h(M)\).
+An empty choice range contributes nothing. Division by \(x_i\) stays in the same slice. Division by \(y_{e,k_e}\) uses \(X_{J\cup I}\subseteq X_{J\cup(I\setminus\{e\})}\). The \(y\)-factors determine \(I\) and the extra copies. Multiplying the displayed polynomial identity by \(1-t\) through degree \(d_J\) shows that this ideal realizes \(g(M/J)\), since \(d_{J\cup I}=d_J-|I|\). In particular its layer sizes dominate \(g(P/J)\), the contribution for \(I=\varnothing\).
+
+Finally adjoin one common variable \(z\). The monomials \(uz^k\) with \(u\in\mathcal X_J\) and \(0\le k\le d_J-\deg u\) form a pure order ideal of degree \(d_J\). Its degree-\(j\) layer has size \(\sum_{i=0}^j g_i(M/J)=h_j(M/J)\) for \(j\le d_J\). Taking \(J=\varnothing\) proves the pure realization for \(M\).
 \end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:long}]
+We first verify the signs for every contraction of \(P\). For positive rank \(d\le2\) use \eqref{eq:sign-bound}. For \(d\ge3\) contract an independent set of size \(r-d\), taking a basis of the contracted set if necessary and discarding any resulting loops. Every set of size at most \(d-2\) in the complement remains independent, since its union with that independent set has size at most \(r-2\). In particular contraction of the independent set creates no loops and leaves the corank \(m\) unchanged. The cogirth is at least \(c\).
+
+Under either hypothesis \(c\ge5\), and always \(m\ge c-1\). If \(m=c-1\), every hyperplane has size \(r-1\), so \(P\) is uniform. Its contractions by independent sets have coefficients \(\binom{m+j-1}{j}\) through their rank. If \(m\ge c\), the second hypothesis implies the first, since \((c-4)m+c\ge c(c-3)\). In this case Lemma~\ref{lem:twomiss} applies at every \(d\ge3\), since \(2d\le2r\). Thus all top differences are nonnegative. Now induct on the rank of a contraction: \eqref{eq:g-nesting} gives both nonnegativity below the top and nesting, because every term on the right comes from a smaller contraction.
+
+To check Macaulay growth, ranks zero and one need nothing, and rank two follows from \eqref{eq:degree2}. In rank \(d\ge3\), the positive-degree layers through \(d-2\) are full in \(m-1\) variables. The next layer is at most full and the final step follows from Lemma~\ref{lem:shadow} with \(j=d-1\). Lemma~\ref{lem:lift} now applies.
+
+If \(c(c-3)\ge2r\), the top differences for \(P/I\) are strictly positive. Indeed, this follows from \eqref{eq:harris} in ranks one and two, from the uniform formula for \(m=c-1\), and from Lemma~\ref{lem:twomiss} otherwise, since \(m>c\) makes the bound strict. Nesting gives positivity in all lower degrees by contracting down to the degree in question. The \(I=\varnothing\) slice in the construction of \(\mathcal X_J\) preserves these strict signs.
+\end{proof}
+
+\subsection*{The scale of the cogirth bound}
+
+Even for paving matroids, a cogirth bound depending only on \(r\) must have order at least \(\sqrt r\) to guarantee \(g_r\ge0\) uniformly in the corank. Indeed, let \(c\ge3\), \(r>(c-1)^2\) and \(n=r+c\). For example, take \(c=\lceil\sqrt r\rceil\) for any \(r\ge5\). Following Graham and Sloane \cite[Theorem~1]{GS}, take a largest family \(\mathcal H\) of \(r\)-subsets of \(\mathbb Z/n\mathbb Z\) having the same sum. Its size is at least \(\binom nr/n\), and no two members meet in \(r-1\) points.
+
+The other \(r\)-sets form the bases of a matroid. In basis exchange at most one replacement is forbidden, and a unique possible replacement gives the other basis. Every \((r-1)\)-set extends to a basis, and every \((r+1)\)-set contains one. Hence the girth is \(r\) and the largest hyperplanes have size \(r\), giving cogirth \(c\). Only the top coefficient differs from the uniform one, so
+\[
+ g_r=\binom{n-2}{r}-|\mathcal H|
+ \le \binom nr\left(\frac{c(c-1)}{n(n-1)}-\frac1n\right)<0 .
+\]
+These matroids are paving, so their \(h\)-vectors are pure by \cite{MNRV}. The obstruction concerns the construction from first differences.
+
+\subsection*{A rank-six example}
+
+Here is an example of Theorem~\ref{thm:long} outside both the paving and the truncation cases \cite{MNRV,CKV}. Start with the usual conference matrix construction of the extended ternary Golay code \cite[\S5.7]{vanLint}. Index a symmetric matrix \(A\) by \(\{\infty\}\cup\mathbb Z/5\mathbb Z\), with diagonal zero. Entries joining \(\infty\) to finite indices are \(1\). Between distinct finite indices use \(1\) for differences \(\pm1\) and \(-1\) otherwise. Each pair of rows agrees in two and disagrees in two of their four common nonzero positions, so \(AA^{\mathsf T}=5I\).
+
+Over \(\F_3\) the row space of \([I\mid A]\) is therefore its own orthogonal complement. Every nonzero vector in it has weight divisible by three, by taking its scalar product with itself. Weight three is impossible: both halves are nonzero, and if one has weight one the other has weight five, since \(A^{-1}=-A\) over \(\F_3\). The column matroid \(N\) thus has girth and cogirth six, as the row and null spaces coincide and a row has weight six. It has no seven-element circuit.
+
+Adjoin \(e\) freely on the flat spanned by four points, obtaining \(P\). Thus an old set spans \(e\) exactly when it spans the flat. The girth becomes five, and the cogirth stays at least six since \(N\) spans. Here \(r=6\) and \(m=7\). Moreover, if \(P\) were a proper truncation, \(e\) would still be spanned by those four points before truncating, as their circuit has size five. The old points would then have rank at least seven before truncation. Seven independent old points would become a seven-element circuit in \(N\), a contradiction.
+
+\subsection*{Girth and cogirth at least five in rank six}
+
+\begin{corollary}\label{cor:six}
+Let \(P\) be a finite rank-six matroid of girth and cogirth at least five. Every parallel extension of \(P\), allowing added loops, has a pure \(O\)-sequence as its \(h\)-vector. The first differences through the rank of each contraction of the extension form an \(O\)-sequence.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:long} applies if the cogirth is at least six or the corank \(m\) is at least seven. If \(m=4\), then \(P\) is uniform, so its contractions have full difference layers and Lemma~\ref{lem:lift} applies. Only \(m=5,6\) remain. The proof of Theorem~\ref{thm:long} applies unchanged once we show \(g_6(P)\ge0\), since at ranks \(3\le d\le5\) we have \((5-4)m+5\ge2d\). Let \(\Delta_i\) count dependent \(i\)-sets of \(P\). By the girth assumption
+\[
+ g_6(P)=\binom{m+4}{6}-\Delta_6+2\Delta_5 .
+\]
+We count in the dual \(N=P^*\), whose hyperplanes have size at most \(m+1\).
+
+\emph{Corank five.}
+Every four-set in \(N\) spans a unique hyperplane. Let \(s,t\) count hyperplanes of sizes five and six. Complementation gives \(\Delta_6=s+6t\) and \(\Delta_5=t\). Counting four-sets gives \(5s+15t\le330\). Two six-point hyperplanes meet in at most three points, so their five-point complements meet in at most two. Hence \(10t\le\binom{11}{3}=165\), giving \(s+4t\le66+t<84\).
+
+\emph{Corank six.}
+Here \(P,N\) both have rank six on twelve points. In either matroid a rank-four flat has size at most six, since extending it to a hyperplane adds at least one point. Let \(a,b\) count the rank-four flats of \(P\) of sizes five and six, and \(a'\) the five-point ones in \(N\). There are also \(b\) six-point ones in \(N\), by complementation and the dual rank formula. Thus \(\Delta_5=a+6b\), and \(P\) has \(a'+6b\) seven-point hyperplanes, complementary to the circuits of size five in \(N\).
+
+For each five-point rank-four flat \(F\) of \(P\), let \(d_F\) count the seven-point hyperplanes containing it. The hyperplanes through \(F\) partition the seven outside points into singletons and pairs, so \(d_F\le3\) and there are \(7-d_F\) such hyperplanes in total. A six-point rank-four flat lies in six hyperplanes. Counting incidences of five- and six-sets with hyperplanes \(H\) of \(P\) now gives
+\[
+ \sum_H\binom{|H|}{5}=792+6a-\sum_F d_F+30b,\qquad
+ \sum_H\binom{|H|}{6}=\Delta_6+5b .
+\]
+Indeed a rank-five set is counted once, a rank-four set once per hyperplane through its closure, and a basis never. Since \(6\binom{h}{6}\le\binom h5+21\,\mathbf1_{\{h=7\}}\) for \(h\le7\), we obtain
+\begin{equation}\label{eq:six}
+ g_6(P)\ge78-\tfrac72a'-9b+a+\tfrac16\sum_F d_F .
+\end{equation}
+
+It remains to control \(a'\). Call the five- and six-point rank-four flats of \(N\) blocks. If two distinct blocks share a triple, they meet in exactly three points, since any four points would span both. By submodularity their union has rank at most five. Hence both have size five and the union is a seven-point hyperplane. Its complement is a five-point circuit of \(P\), necessarily a flat \(F\): otherwise the hyperplane would contain a six-point block, impossible beside a five-point block. The five-point blocks in that hyperplane are circuits of \(N\) complementary to the \(d_F\) hyperplanes through \(F\). Thus the number of pairs sharing a triple is at most
+\[
+ e=\sum_F\binom{d_F}{2},\qquad a+\tfrac16\sum_F d_F\ge e/2 .
+\]
+Counting triples with repetitions gives
+\begin{equation}\label{eq:triples}
+ 10a'+20b\le220+e .
+\end{equation}
+Indeed a triple counted \(k\ge1\) times costs \(k-1\le\binom k2\) repetitions. The same allowance \(e\) works for any subcollection of triples.
+
+For \(b=0\), \eqref{eq:triples} suffices in \eqref{eq:six}. For \(b=1\) it suffices unless \(a'=20\): for \(a'\ge21\) use \(e\ge10a'-200\). If \(a'=20\) and \(a\ge1\), use \eqref{eq:six} directly. If \(a'=20\) and \(a=0\), then \(e=0\), so all triples occur exactly once. A pair outside the six-point block would have its ten extensions partitioned into groups of three, an impossibility.
+
+For \(b=2\), the two six-point blocks leave at most two points outside their union. Every five-point block meets each of them in at most two points, so it has an outside point and at least \(\binom42=6\) triples meeting the outside. There are at most \(220-\binom{10}{3}=100\) such triples. Thus \(6a'\le100+e\). Combining three copies of this bound with one of \eqref{eq:triples} gives \(7a'\le120+e\), as required.
+
+Finally let \(b\ge3\), and let \(u_x\) count the six-point blocks through \(x\). Then
+\[
+ \sum_x u_x=6b,\qquad \sum_x\binom{u_x}{2}\le2\binom b2 .
+\]
+Cauchy's inequality gives \(3b^2\le\sum_x u_x^2\le2b^2+4b\), so \(b\le4\). At \(b=4\) every point occurs twice. A five-point block would have ten incidences with the six-point blocks, exceeding the maximum of eight. Thus \(a'=0\). At \(b=3\), the inequality \(\binom{u_x}{2}\ge u_x-1\) is tight at every point. Six points occur once and six twice. A five-point block has at most six incidences, so contains at least four of the six single points. Hence \(4a'\le20+e\) by counting their triples. Averaging with \eqref{eq:triples} gives \(7a'\le90+e\). In both cases \eqref{eq:six} finishes the proof.
+\end{proof}
+
+The cogirth threshold in Corollary~\ref{cor:six} is sharp for \(g_6\ge0\). Take the ten edges of \(K_5\) as points. The five full stars, fifteen \(4\)-cycles and ten triangles with a disjoint edge form the classical Steiner quadruple system on these points \cite[p.~117]{BB}. Indeed, a three-edge star, a three-edge path, a triangle and a two-edge path with a disjoint edge each complete uniquely to a block. Thus two blocks meet in at most two points. Their six-point complements meet in at most four, so forbidding these \(30\) complements as bases gives a paving matroid of rank six and cogirth four by the exchange argument above. Its \(h\)-vector is pure \cite{MNRV}, yet \(g_6=\binom86-30=-2\).
+
+\subsection*{The rank-five case}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 Let \(P=\si(M)\). Simplification preserves rank; each basis \(B\) projects bijectively to a basis \(\bar B\), and every basis of \(P\) lifts. A marked \(R_8\) at \(B\) uses no loop and at most one representative per parallel class, since \(R_8\) is simple. It therefore projects to a marked \(R_8\) at \(\bar B\). Conversely, a marked restriction at \(\bar B\) lifts at the prescribed \(B\) by choosing representatives of its three nonbasis classes. Thus \(M\) has an avoiding basis exactly when \(P\notin\mathcal S_5\).
@@ -941,7 +1040,7 @@ Take an avoiding basis of \(M\). Theorem~\ref{thm:rank5-char} gives a fibre syst
 We check the hypotheses of Lemma~\ref{lem:lift}.
 \begin{enumerate}
 \item By Theorem~\ref{thm:cogirth}, \(c^*(P)\ge6\). Every contraction \(P/I\) of positive rank \(d_I=5-|I|\) has cogirth at least six, hence is coloopless and has \(\deg H_{P/I}=d_I\). At \(|I|=5\), \(H_{P/I}=1\).
-\item Since \(6\ge d_I+1\), Theorem~\ref{thm:harris} gives \(g_{I,j}\ge0\) for \(0\le j\le d_I\) in positive rank and gives \(g_{I\cup\{e\},j}\le g_{I,j}\) for \(0\le j<d_I\) at each independent enlargement. In particular top clipping changes nothing.
+\item Since \(6\ge d_I+1\), Corollary~\ref{cor:nest} gives \(g_{I,j}\ge0\) for \(0\le j\le d_I\) in positive rank and gives \(g_{I\cup\{e\},j}\le g_{I,j}\) for \(0\le j<d_I\) at each independent enlargement. In particular top clipping changes nothing.
 \item The \(O\)-sequence assertion follows by rank:
 \begin{itemize}
 \item For \(|I|=5,4\) the sequences are \((1)\) and \((1,g_{I,1})\), respectively.
@@ -958,79 +1057,13 @@ We check the hypotheses of Lemma~\ref{lem:lift}.
 Lemma~\ref{lem:lift} now realizes \(h(M)\) for all parallel multiplicities and all added loops, including disconnected matroids such as \(\PG(4,2)\oplus U_{0,1}\).
 \end{proof}
 
-\section{Finite enumerations and the formal proof}\label{sec:verify}
+\section*{Formal proof and supplementary checks}
 
-The Python program \href{https://github.com/zxcipo753/stanley-conjecture-all-rank-five-matroids/blob/main/verify_all.py}{\texttt{verify\_all.py}} tests the fibre rule on triples and quadruples (Checks~1 and~2) and excludes a five-element hyperplane complement (Check~3).
-Table~\ref{tab:verify} also lists six supplementary tests.
+The accompanying self-contained Lean~4 development (Lean~4.35.0, zero external packages; \(25\) files, \(41{,}787\) lines) proves Theorem~\ref{thm:main}, Theorem~\ref{thm:long}, Theorem~\ref{thm:harris} (including both equality characterizations), Corollary~\ref{cor:nest}, Lemma~\ref{lem:twomiss}, Lemma~\ref{lem:shadow}, Lemma~\ref{lem:rank4}, the strengthened contraction form of Lemma~\ref{lem:lift}, and Corollary~\ref{cor:six} from the finite rank axioms. The statement \texttt{StanleyRank5Statement} quantifies over all ground-set sizes and all rank-five rank functions; its conclusion requires a nonempty finite divisor-closed list without duplicates, every monomial dividing one of a common degree, with layer counts equal to the coefficients of \eqref{eq:hpoly} in every degree. Each of the nine results is proved unconditionally, matched by a definitional \texttt{rfl} specification gate in \texttt{StanleyRank5.Audit}, and assembled in \texttt{verified\_full\_bundle}.
 
-\emph{Formal proof of Theorem~\ref{thm:main}.}
-Starting from the rank axioms on a finite set, the Lean~4 theorem \texttt{stanley\_rank5\_unconditional} gives, in rank five, a pure order ideal with degree polynomial \eqref{eq:hpoly}.
-For an avoiding basis, Lean proves sufficiency in Theorem~\ref{thm:rank5-char} by constructing compatible fibres directly.
-For the cogirth bound in Theorem~\ref{thm:cogirth}, it verifies a refutation tree for the partition arrays at \(w=5\).
-It then proves the sign, growth and nesting conditions for the lift in Lemma~\ref{lem:lift}. The proof uses no Python output as a hypothesis.
+The two proofs of Theorem~\ref{thm:main} agree on the dichotomy and on the use of nested ideals. The direct fibre argument in Section~\ref{sec:case1} develops the construction in the formal proof; in Section~\ref{sec:cogirth} the formal proof excludes five outside points via a verified refutation tree for partition arrays, while the activity-swap equality characterization, full-range cogirth inequalities, two-miss bound, general shadow defects, rank-four equivalence, strengthened parallel-extension lift, and rank-six corollary are formalized directly in the \texttt{StanleyRank5.FullPaper} modules.
 
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Proof enumerations (Checks 1--3) and supplementary tests (Checks 4--9).}
-\label{tab:verify}
-\begin{tabularx}{\linewidth}{@{}c >{\raggedright\arraybackslash}p{0.20\linewidth} >{\raggedright\arraybackslash}X@{}}
-\toprule
-Check & Result & Scope\\
-\midrule
-1 & Thm.~\ref{thm:rank5-char} &
-\(15{,}314\) marked triple frames and \(1{,}772\) positive-rank ordered records. The \(28\) obstructed frames form one marked class.\\
-2 & Thm.~\ref{thm:rank5-char} &
-\(70\) seven-element and \(25\) six-element dual hyperplanes. All \(50\) failures among \(141{,}459\) ordered records contain an \(R_8\) triple.\\
-3 & Thm.~\ref{thm:cogirth} &
-No all-high-incidence graph on five vertices. The partition search finds no solution at \(w=4\) or \(w=5\) (\(20\) and \(18{,}158\) nodes).\\
-4 & Sec.~\ref{sec:rank4} &
-\(30{,}516\) tests of \eqref{eq:mac-super}--\eqref{eq:mac-cap}, \(122{,}874\) of \(\Phi_v^{(j)}\), and \(24\) matroid tests of \eqref{eq:simple-d3d4}.\\
-5 & Secs.~\ref{sec:harris}--\ref{sec:rank4} &
-\(2{,}001\) direct-sum tuples, \(100\) extensions of \(U_{2,3}\oplus U_{2,B+2}\) (\(24\) with \(g_3<0\)), and \(41\) coloop splits.\\
-6 & Prop.~\ref{prop:core} &
-All \(1{,}278\) labelled simple \(R_8+e\) cuts give \(\min g_3(K)=1\) and \(\min g_3(K\setminus q)=0\) over the applicable cases.\\
-7 & Sec.~\ref{sec:quintic} &
-Circuit matchings on \(\F_4\) examples with \(U_{2,4}\) and \(S_8\) minors, a nonrepresentable ten-point example, and \(40\) extensions of \(R_8\).\\
-8 & Sec.~\ref{sec:lift} &
-\(\PG(4,q)\) for \(q=2,3,4,5,8\), the \(370\) flats of \(\PG(4,2)\setminus L\) for a line \(L\), and an explicit pure ideal for an asymmetric parallel extension of \(U_{5,11}\).\\
-9 & Secs.~\ref{sec:prelim}--\ref{sec:case1} &
-Staircase ideals for all \(229\) corank-two classes on at most nine elements. Full ideals \(P^*(\mathcal F)\) and exterior sets \(\mathcal D_S\) on \(70\) rank-five examples.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\FloatBarrier
-\subsection*{Completeness of the enumerations}
-
-\begin{enumerate}
-\item \emph{Unused primal basis points (Check~1).}
-Independence of \(U_T\cup X\), with \(X\) a subset of the shared rows of \(T\subseteq S\), is equivalent to the complement spanning the dual. An unused primal basis point has dual fundamental support disjoint from \(T\), by basis exchange. It is therefore in the dual closure of \(S\setminus T\), which is already in the complement. Omitting the unused point does not change the test.
-
-\item \emph{The rank-three test (Check~2).}
-Independence of \(S\) in the primal is equivalent to \(B\) spanning the rank-four dual.
-The four elements of \(B\setminus\{w\}\) lie in the hyperplane \(H^*\), and \(w=b^*\) lies outside it.
-Thus they must have rank three, which can be tested before adding \(w\).
-
-\item \emph{Modular-cut prefix search (Check~2).}
-Consider an admissible nonempty modular cut \(\mathcal M\) containing the current closed family. On the path to \(\mathcal M\), choose the earliest candidate flat of \(\mathcal M\) not yet present. Upward closure and modular-pair intersection after this choice stay inside \(\mathcal M\); no earlier skipped candidate on this path can be introduced. Thus prefix pruning removes duplicate paths without losing the canonical path to any admissible cut.
-
-\item \emph{Orbit keys (Check~2).}
-The ranks on subsets avoiding \(v\) in \(N_8\) are fixed by \(H^*\oplus\{u\}\). Ranks on subsets containing \(v\) therefore determine the entire labelled extension. Canonicalizing this half-table under \(\Aut(H^*)\), acting with the outside labels fixed, identifies only isomorphic pairs \((N_8,H^*)\). Interchanging the two outside points introduces no missing distinction: over a subset of \(H^*\), either outside point alone increases rank by one.
-
-\item \emph{Partial witnesses (Check~3).}
-The search tests a vertex \(a\in W\) only after all edges incident to \(a\) have been assigned.
-If a chord between two possible witness neighbors is still unassigned, the pair remains eligible.
-A vertex is rejected only when the currently assigned edges exclude every possible witness.
-\end{enumerate}
-
-\subsection*{Tests on explicit matroids}
-
-\emph{Monomial-level tests (Check~9).}
-The staircase test covers all \(229\) corank-two isomorphism classes on at most nine elements; coloops are removed before Proposition~\ref{prop:corank2} is applied, without changing \(H\) or corank. Separately, the single-pass descending-lexicographic rule, with no backtracking between strata, constructs the full sets \(P^*(\mathcal F)\) and \(\mathcal D_S\) on \(70\) rank-five matroids with distinct rank signatures. The examples include Vam\'os coextensions and cuts; examples from the non-Pappus, non-Desargues, and Fano configurations; \(\F_4\)-extensions with \(S_8\) and \(U_{2,4}\) minors; and \(R_8\) plus a free point, with failure on the \(R_8\) basis and success on an avoiding basis. They also include asymmetric parallel weightings with loops and coloops, sparse paving matroids, and \(50\) distinct \(\F_3/\F_4\) four-point-line matroids. The tests check downward closure, purity in degree \(d\), the degree sequence \(h(M)\), and the disjoint stratum product \eqref{eq:stratum-prod}.
-
-\emph{Nonrepresentable examples (Checks~6--7).}
-Check~6 treats all \(1{,}278\) labelled simple rank-preserving single-point extensions \(R_8+e\), including \(56\) unordered (\(112\) oriented) parallel-pair incidences, \(15\) unordered uncollapsed nonbinary incidences, and one unordered coloop incidence on \(\{h,h'\}\). For Check~7, the minor \(R_8/e_0\cong F_7^*\) forces characteristic two in any representation. Normalize the five basis columns and the first coordinates of \(x,y,z\); the three \(4\)-circuits equate the entries of the witness columns on their common support, leaving all nonzero entries equal to \(1\) up to row and column rescaling. A representing extension point must therefore annihilate the binary normal of every included hyperplane. If an omitted hyperplane has normal in the \(\F_2\)-span of these normals, its normal must also vanish on that point, a contradiction over every field. Of the \(1{,}278\) cuts, \(965\) satisfy this obstruction. A principal line extension of one of them gives the ten-point nonrepresentable test matroid with triangles.
+All \(36\) audited targets use only Lean's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, custom axioms, or \texttt{native\_decide}. The full build and proof export pass \texttt{lake --wfail build}, both \texttt{leanchecker} and \texttt{leanchecker-paranoid} (\texttt{--from-export}), and the independent Rust kernel \texttt{nanoda\_bin} (\(10{,}383\) declarations, \(7{,}137\) theorems, zero errors). The Python supplement checks the lexicographic rule on finite configurations and tests explicit examples; neither the paper proofs nor the Lean~4 proofs use Python output as a premise.
 
 \section*{Author contributions and use of AI}
 
@@ -1049,6 +1082,11 @@ M.~Boij, J.~Migliore, R.~M.~Mir\'o-Roig, U.~Nagel, and F.~Zanello,
 \emph{On the Shape of a Pure \(O\)-Sequence},
 Mem.\ Amer.\ Math.\ Soc.\ \textbf{218} (2012), no.~1024.
 
+\bibitem{BB}
+R.~Brier and D.~Bryant,
+\href{https://bica.the-ica.org/Volumes/91/Reprints/BICA2020-20-Reprint.pdf}{On the Steiner quadruple system with ten points},
+\emph{Bull.\ Inst.\ Combin.\ Appl.} \textbf{91} (2021), 115--127.
+
 \bibitem{BrownColbourn}
 J.~I.~Brown and C.~J.~Colbourn,
 Non-Stanley bounds for network reliability,
@@ -1058,58 +1096,52 @@ Non-Stanley bounds for network reliability,
 \bibitem{CKV}
 A.~Constantinescu, T.~Kahle, and M.~Varbaro,
 Generic and special constructions of pure \(O\)-sequences,
-\emph{Bull.\ Lond.\ Math.\ Soc.} \textbf{46} (2014), 924--942.
+\emph{Bull.\ Lond.\ Math.\ Soc.} \textbf{46} (2014), no.~5, 924--942. \doi{10.1112/blms/bdu047}.
 
 \bibitem{DKK}
 J.~A.~De~Loera, Y.~Kemper, and S.~Klee,
 \(h\)-vectors of small matroid complexes,
-\emph{Electron.\ J.\ Combin.} \textbf{19} (2012), no.~1, Paper~14.
+\emph{Electron.\ J.\ Combin.} \textbf{19} (2012), no.~1, Paper~14. \doi{10.37236/1165}.
 
 \bibitem{Duval}
 A.~M.~Duval,
-A common recursion for Laplacians of matroids and shifted simplicial complexes,
+\href{https://www2.math.ethz.ch/EMIS/journals/DMJDMV/vol-10/18.pdf}{A common recursion for Laplacians of matroids and shifted simplicial complexes},
 \emph{Doc.\ Math.} \textbf{10} (2005), 583--618.
+
+\bibitem{GS}
+R.~L.~Graham and N.~J.~A.~Sloane,
+Lower bounds for constant weight codes,
+\emph{IEEE Trans.\ Inform.\ Theory} \textbf{26} (1980), no.~1, 37--43. \doi{10.1109/TIT.1980.1056141}.
 
 \bibitem{HSZ}
 H.~T.~H\`a, E.~Stokes, and F.~Zanello,
 Pure \(O\)-sequences and matroid \(h\)-vectors,
-\emph{Ann.\ Comb.} \textbf{17} (2013), 495--508.
+\emph{Ann.\ Comb.} \textbf{17} (2013), no.~3, 495--508. \doi{10.1007/s00026-013-0193-6}.
 
 \bibitem{Hulett}
 H.~A.~Hulett,
 A generalization of Macaulay's theorem,
-\emph{Comm.\ Algebra} \textbf{23} (1995), 1249--1263.
+\emph{Comm.\ Algebra} \textbf{23} (1995), no.~4, 1249--1263. \doi{10.1080/00927879508825278}.
 
 \bibitem{KS}
 S.~Klee and J.~A.~Samper,
 Lexicographic shellability, matroids, and pure order ideals,
-\emph{Adv.\ in Appl.\ Math.} \textbf{67} (2015), 1--19.
+\emph{Adv.\ in Appl.\ Math.} \textbf{67} (2015), 1--19. \doi{10.1016/j.aam.2015.03.003}.
 
 \bibitem{Macaulay}
 F.~S.~Macaulay,
 Some properties of enumeration in the theory of modular systems,
-\emph{Proc.\ London Math.\ Soc.\ (2)} \textbf{26} (1927), 531--555.
+\emph{Proc.\ London Math.\ Soc.\ (2)} \textbf{26} (1927), no.~1, 531--555. \doi{10.1112/plms/s2-26.1.531}.
 
 \bibitem{MR}
 D.~Mayhew and G.~F.~Royle,
 Matroids with nine elements,
-\emph{J.\ Combin.\ Theory Ser.\ B} \textbf{98} (2008), 415--431.
-
-\bibitem{Merino}
-C.~Merino,
-The chip firing game and matroid complexes,
-in \emph{Discrete Models: Combinatorics, Computation, and Geometry (Paris, 2001)},
-Discrete Math.\ Theor.\ Comput.\ Sci.\ Proc., AA, 2001, pp.~245--256. \doi{10.46298/dmtcs.2278}.
+\emph{J.\ Combin.\ Theory Ser.\ B} \textbf{98} (2008), no.~2, 415--431. \doi{10.1016/j.jctb.2007.07.005}.
 
 \bibitem{MNRV}
 C.~Merino, S.~D.~Noble, M.~Ram\'irez-Ib\'a\~nez, and R.~Villarroel-Flores,
 On the structure of the \(h\)-vector of a paving matroid,
-\emph{European J.\ Combin.} \textbf{33} (2012), 1787--1799.
-
-\bibitem{OhCotrans}
-S.~Oh,
-Generalized permutohedra, \(h\)-vectors of cotransversal matroids and pure \(O\)-sequences,
-\emph{Electron.\ J.\ Combin.} \textbf{20} (2013), no.~3, Paper~14.
+\emph{European J.\ Combin.} \textbf{33} (2012), no.~8, 1787--1799. \doi{10.1016/j.ejc.2012.04.002}.
 
 \bibitem{Oh}
 S.~Oh,
@@ -1126,26 +1158,21 @@ A.~R.~Pullagurla,
 Suho Oh fibre systems and pure \(O\)-sequences for corank-\(3\) matroids: weighted classes and bounded-line cosimple duals (computer-assisted),
 preprint (2026), \doi{10.5281/zenodo.24908685}.
 
-\bibitem{Schweig}
-J.~Schweig,
-On the \(h\)-vector of a lattice path matroid,
-\emph{Electron.\ J.\ Combin.} \textbf{17} (2010), Note~3.
-
 \bibitem{Stanley}
 R.~P.~Stanley,
-Cohen--Macaulay complexes,
+\href{https://math.mit.edu/~rstan/pubs/pubfiles/34.pdf}{Cohen--Macaulay complexes},
 in \emph{Higher Combinatorics}, NATO Adv.\ Study Inst.\ Ser., Ser.\ C \textbf{31},
 Reidel, Dordrecht, 1977, pp.~51--62.
-
-\bibitem{Swartz2003}
-E.~Swartz,
-\(g\)-elements of matroid complexes,
-\emph{J.\ Combin.\ Theory Ser.\ B} \textbf{88} (2003), 369--375.
 
 \bibitem{Swartz2004}
 E.~Swartz,
 Lower bounds for \(h\)-vectors of \(k\)-CM, independence, and broken circuit complexes,
-\emph{SIAM J.\ Discrete Math.} \textbf{18} (2004), 647--661.
+\emph{SIAM J.\ Discrete Math.} \textbf{18} (2004), no.~3, 647--661. \doi{10.1137/S0895480102411358}.
+
+\bibitem{vanLint}
+J.~H.~van Lint,
+\href{https://pure.tue.nl/ws/portalfiles/portal/1929604/593604.pdf}{Coding theory},
+in \emph{Handbook of Combinatorics}, Elsevier, Amsterdam, 1995, pp.~773--807.
 
 \bibitem{WPBinary}
 P.~Wu and Q.~Peng,
